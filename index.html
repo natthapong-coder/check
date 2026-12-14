@@ -283,9 +283,9 @@ button, input, select, textarea { font-family: inherit; }
   display: flex;
   flex-direction: column;
   gap: var(--space-xs);
-  min-width: 160px;
+  min-width: 150px;
 }
-.field-group.grow { flex: 1 1 220px; }
+.field-group.grow { flex: 1 1 200px; }
 .field-label {
   font-size: var(--label-size);
   font-weight: 500;
@@ -627,6 +627,10 @@ table.data-table {
         <label class="field-label" for="attRoomSelect">เลือกห้องเรียน</label>
         <select class="select" id="attRoomSelect" onchange="onSelectRoom(this.value)"></select>
       </div>
+      <div class="field-group" style="min-width:170px;">
+        <label class="field-label" for="attStartDateInput">วันที่เริ่มสอนคาบแรก (ไล่ทีละ 7 วัน)</label>
+        <input class="input" type="date" id="attStartDateInput" onchange="onChangeRoomStartDate(this.value)">
+      </div>
       <div class="field-group grow">
         <label class="field-label" for="attSearchInput">ค้นหานักเรียน (ชื่อ หรือ เลขประจำตัว)</label>
         <input class="input" type="text" id="attSearchInput" placeholder="พิมพ์ชื่อ หรือรหัส 5 หลัก..." oninput="renderAttendanceTable()">
@@ -657,7 +661,7 @@ table.data-table {
         <button type="button" class="mode-pill" data-mode="ข" onclick="setAttClickMode('ข', this)">ข ขาดเรียน</button>
         <button type="button" class="mode-pill" data-mode="" onclick="setAttClickMode('', this)">ล้างค่า</button>
       </div>
-      <span class="tag tag-neutral">คลิกที่วันที่ในหัวตารางเพื่อแก้ไขวันที่อิสระ</span>
+      <span class="tag tag-neutral">เปลี่ยนวันที่เริ่มสอนด้านบนเพื่อไล่วันที่อัตโนมัติ หรือคลิกที่หัวตารางเพื่อแก้รายคาบ</span>
     </div>
 
     <div class="kpi-grid" id="attRoomStats"></div>
@@ -1596,6 +1600,7 @@ const TRAIT_NAMES = [
   `1.รักชาติฯ`, `2.ซื่อสัตย์`, `3.มีวินัย`, `4.ใฝ่เรียนรู้`,
   `5.อยู่อย่างพอเพียง`, `6.มุ่งมั่นทำงาน`, `7.รักความเป็นไทย`, `8.มีจิตสาธารณะ`
 ];
+const THAI_MONTHS_SHORT = [`ม.ค.`, `ก.พ.`, `มี.ค.`, `เม.ย.`, `พ.ค.`, `มิ.ย.`, `ก.ค.`, `ส.ค.`, `ก.ย.`, `ต.ค.`, `พ.ย.`, `ธ.ค.`];
 
 const STORAGE_KEY = `phichai_pe_grading_system_v1`;
 const DEFAULT_GAS_URL = `https://script.google.com/macros/s/AKfycbxULnC4nIYqO7g7CHJ1_bBam9u8GdgtDPq12Li2Lv48TBu2diF8SJxaqQTqlKKTwAwD5g/exec`;
@@ -1616,18 +1621,39 @@ function parseStudentsRaw(raw) {
   }).filter(Boolean);
 }
 
-function makeDefaultWeeks() {
-  const dates = [
-    `2 พ.ย.`, `9 พ.ย.`, `16 พ.ย.`, `23 พ.ย.`, `30 พ.ย.`,
-    `7 ธ.ค.`, `14 ธ.ค.`, `21 ธ.ค.`, `28 ธ.ค.`, `4 ม.ค.`,
-    `11 ม.ค.`, `18 ม.ค.`, `25 ม.ค.`, `1 ก.พ.`, `8 ก.พ.`, `15 ก.พ.`
-  ];
-  return dates.map(function(d, idx) {
-    return { label: `ค` + (idx + 1), date: d };
-  });
+function getDefaultStartDateForRoom(roomId, timetable) {
+  const tt = (timetable || DEFAULT_TIMETABLE).find(function(t) { return t.roomId === roomId; });
+  const dayMap = {
+    'จันทร์': `2026-11-02`,
+    'อังคาร': `2026-11-03`,
+    'พุธ': `2026-11-04`,
+    'พฤหัสบดี': `2026-11-05`,
+    'ศุกร์': `2026-11-06`
+  };
+  return (tt && dayMap[tt.day]) ? dayMap[tt.day] : `2026-11-02`;
 }
 
-function createEmptyRoomData(meta) {
+function formatThaiShortDate(dateObj) {
+  return dateObj.getDate() + ` ` + THAI_MONTHS_SHORT[dateObj.getMonth()];
+}
+
+function generateWeeklyDates(startDateIso, count) {
+  const parts = (startDateIso || `2026-11-02`).split(`-`);
+  const base = new Date(Number(parts[0]), (Number(parts[1]) || 1) - 1, Number(parts[2]) || 1);
+  const weeks = [];
+  for (let i = 0; i < count; i++) {
+    const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + (i * 7));
+    weeks.push({ label: `ค` + (i + 1), date: formatThaiShortDate(d) });
+  }
+  return weeks;
+}
+
+function makeDefaultWeeks(startDateIso) {
+  return generateWeeklyDates(startDateIso || `2026-11-02`, 16);
+}
+
+function createEmptyRoomData(meta, timetable) {
+  const startIso = getDefaultStartDateForRoom(meta.id, timetable);
   return {
     id: meta.id,
     label: meta.label,
@@ -1635,17 +1661,19 @@ function createEmptyRoomData(meta) {
     code: meta.code,
     subject: meta.subject,
     plan: meta.plan,
+    startDate: startIso,
     students: parseStudentsRaw(meta.raw),
-    weeks: makeDefaultWeeks(),
+    weeks: makeDefaultWeeks(startIso),
     att: {},
     scores: {}
   };
 }
 
 function createDefaultTermData(termKey) {
+  const ttCopy = JSON.parse(JSON.stringify(DEFAULT_TIMETABLE));
   const rooms = {};
   ROOM_META.forEach(function(m) {
-    rooms[m.id] = createEmptyRoomData(m);
+    rooms[m.id] = createEmptyRoomData(m, ttCopy);
   });
   return {
     config: {
@@ -1657,7 +1685,7 @@ function createDefaultTermData(termKey) {
       subjM2: `พ22103 สุขศึกษา 3`,
       subjM3: `พ23103 สุขศึกษา 5`
     },
-    timetable: JSON.parse(JSON.stringify(DEFAULT_TIMETABLE)),
+    timetable: ttCopy,
     rooms: rooms
   };
 }
@@ -1900,7 +1928,17 @@ function renderOverview() {
 
 function renderAttendanceTable() {
   const room = getRoom();
+  const term = getTerm();
   if (!room) return;
+
+  if (!room.startDate) {
+    room.startDate = getDefaultStartDateForRoom(room.id, term ? term.timetable : null);
+  }
+  const startInp = document.getElementById(`attStartDateInput`);
+  if (startInp) {
+    startInp.value = room.startDate;
+  }
+
   const searchEl = document.getElementById(`attSearchInput`);
   const q = searchEl ? searchEl.value.trim().toLowerCase() : ``;
 
@@ -2234,6 +2272,16 @@ function jumpToRoom(roomId) {
   switchTab(`attendance`);
 }
 
+function onChangeRoomStartDate(isoStr) {
+  const room = getRoom();
+  if (!room || !isoStr) return;
+  room.startDate = isoStr;
+  room.weeks = generateWeeklyDates(isoStr, room.weeks.length || 16);
+  renderAttendanceTable();
+  scheduleAutoSync(room.id);
+  showNotice(`อัปเดตวันที่เช็คชื่อห้อง ` + room.label + ` ไล่ทีละ 7 วันเริ่มจาก ` + room.weeks[0].date + ` เรียบร้อยแล้ว`, `ok`);
+}
+
 function setAttClickMode(mode, btn) {
   attClickMode = mode;
   document.querySelectorAll(`.mode-pill`).forEach(function(p) {
@@ -2273,9 +2321,13 @@ function markAllPresent() {
 
 function addAttendanceWeek() {
   const room = getRoom();
+  const term = getTerm();
   if (!room) return;
   const nextNo = room.weeks.length + 1;
-  room.weeks.push({ label: `ค` + nextNo, date: `ระบุวันที่` });
+  const baseIso = room.startDate || getDefaultStartDateForRoom(room.id, term ? term.timetable : null);
+  const parts = baseIso.split(`-`);
+  const d = new Date(Number(parts[0]), (Number(parts[1]) || 1) - 1, (Number(parts[2]) || 1) + (room.weeks.length * 7));
+  room.weeks.push({ label: `ค` + nextNo, date: formatThaiShortDate(d) });
   renderAttendanceTable();
   scheduleAutoSync(room.id);
 }
@@ -2472,12 +2524,15 @@ function saveTimetableEdits() {
     if (term.rooms[rId]) {
       t.roomId = rId;
       t.roomLabel = term.rooms[rId].label;
+      const newDefaultIso = getDefaultStartDateForRoom(rId, term.timetable);
+      term.rooms[rId].startDate = newDefaultIso;
+      term.rooms[rId].weeks = generateWeeklyDates(newDefaultIso, term.rooms[rId].weeks.length || 16);
     }
     t.classroom = getVal(`tt_cls_` + idx);
   });
   saveAppState();
   renderOverview();
-  showNotice(`บันทึกตารางสอน 16 คาบเรียบร้อยแล้ว`, `ok`);
+  showNotice(`บันทึกตารางสอน 16 คาบ และปรับวันที่เช็คชื่อตามวันสอนใหม่เรียบร้อยแล้ว`, `ok`);
 }
 
 function resetCurrentTermData(btn) {
