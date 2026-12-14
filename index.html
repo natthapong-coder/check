@@ -1,7 +1,1604 @@
-// === 2. APPLICATION STATE ===
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="artifact-type" content="tool">
+<meta name="design-style" content="carbon">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="เช็คชื่อ-คะแนน รร.พิชัย">
+<meta name="theme-color" content="#0f62fe">
+<title>ระบบเช็คชื่อและบันทึกผลการเรียน — โรงเรียนพิชัย (ภาคเรียนที่ 2/2569)</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light;
+  --background: #ffffff;
+  --surface-container-low: #f4f4f4;
+  --surface-container: #f4f4f4;
+  --surface-container-high: #e0e0e0;
+  --on-surface: #161616;
+  --on-surface-variant: #525252;
+  --outline: #8d8d8d;
+  --outline-variant: #e0e0e0;
+  --primary: #0f62fe;
+  --on-primary: #ffffff;
+  --primary-container: #d0e2ff;
+  --on-primary-container: #161616;
+  --secondary: #6f6f6f;
+  --tertiary: #198038;
+  --error: #da1e28;
+  --on-error: #ffffff;
+  --data-1: #0f62fe;
+  --data-2: #6929c4;
+  --data-3: #005d5d;
+  --data-4: #9f1853;
+  --data-context: #8d8d8d;
+  --positive: #198038;
+  --positive-bg: #defbe6;
+  --warning: #b28600;
+  --warning-bg: #fcf4d6;
+  --error-bg: #fff1f1;
+  --purple-bg: #f6f2ff;
+  --teal-bg: #d9fbfb;
+  --focus: #0f62fe;
+  --font-headline: 'IBM Plex Sans Thai', 'IBM Plex Sans', sans-serif;
+  --font-body: 'IBM Plex Sans Thai', 'IBM Plex Sans', sans-serif;
+  --font-label: 'IBM Plex Mono', 'IBM Plex Sans Thai', monospace;
+  --display-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+  --headline-size: clamp(1.1875rem, 1.05rem + 0.45vw, 1.4375rem);
+  --subhead-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+  --body-size: 0.9375rem;
+  --label-size: 0.75rem;
+  --rounded: 0.125rem;
+  --rounded-lg: 0.25rem;
+  --rounded-full: 0.75rem;
+  --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+  --shadow-2: 0 4px 12px rgb(0 0 0 / 0.14);
+  --rule: 1px solid var(--outline-variant);
+  --field-rule: 1px solid var(--outline);
+  --indicator: 2px solid var(--primary);
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+  --space-2xl: 4rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  overflow-x: clip;
+  margin: 0;
+  padding: 0;
+  background: var(--background);
+  color: var(--on-surface);
+  font-family: var(--font-body);
+  font-size: var(--body-size);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+header { position: static !important; }
+button, input, select, textarea { font-family: inherit; }
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.page-shell {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 var(--space-lg) var(--space-2xl);
+}
+.page-shell * { min-width: 0; }
+
+.top-header {
+  border-bottom: var(--rule);
+  background: var(--background);
+  padding: var(--space-lg) var(--space-lg) var(--space-md);
+  max-width: 1440px;
+  margin: 0 auto;
+}
+.header-top-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-md);
+}
+.header-kicker {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  color: var(--on-surface-variant);
+  margin-bottom: var(--space-xs);
+}
+.headline {
+  font-family: var(--font-headline);
+  font-size: var(--display-size);
+  font-weight: 300;
+  line-height: 1.2;
+  margin: 0;
+}
+.headline strong { font-weight: 600; }
+.header-sub {
+  margin-top: var(--space-xs);
+  color: var(--on-surface-variant);
+  font-size: 0.9375rem;
+}
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  align-items: center;
+}
+.header-meta-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  align-items: center;
+  margin-top: var(--space-md);
+  padding-top: var(--space-sm);
+  border-top: var(--rule);
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  height: 24px;
+  padding: 0 var(--space-sm);
+  border-radius: var(--rounded-full);
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  font-size: var(--label-size);
+  font-weight: 500;
+}
+.tag-neutral { background: var(--surface-container); color: var(--on-surface-variant); }
+.tag-ok { background: var(--positive-bg); color: var(--positive); }
+.tag-warn { background: var(--warning-bg); color: var(--warning); }
+.tag-err { background: var(--error-bg); color: var(--error); }
+
+.sync-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  padding: 2px var(--space-sm);
+  background: var(--surface-container);
+  color: var(--on-surface-variant);
+  border-left: 3px solid var(--outline);
+}
+.sync-indicator[data-state="ok"] { border-left-color: var(--positive); color: var(--positive); background: var(--positive-bg); }
+.sync-indicator[data-state="syncing"] { border-left-color: var(--primary); color: var(--on-primary-container); background: var(--primary-container); }
+.sync-indicator[data-state="error"] { border-left-color: var(--error); color: var(--error); background: var(--error-bg); }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: 40px;
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid transparent;
+  border-radius: 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  background: var(--surface-container);
+  color: var(--on-surface);
+  transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+}
+.btn:hover { background: var(--surface-container-high); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-primary { background: var(--primary); color: var(--on-primary); }
+.btn-primary:hover { background: color-mix(in srgb, var(--primary), var(--on-surface) 22%); }
+.btn-outline { background: var(--background); border-color: var(--primary); color: var(--primary); }
+.btn-outline:hover { background: var(--primary-container); color: var(--on-primary-container); }
+.btn-ghost { background: transparent; color: var(--primary); }
+.btn-ghost:hover { background: var(--surface-container); }
+.btn-danger { background: var(--error); color: var(--on-error); }
+.btn-danger:hover { background: color-mix(in srgb, var(--error), var(--on-surface) 20%); }
+.btn-success { background: var(--tertiary); color: var(--on-primary); }
+.btn-success:hover { background: color-mix(in srgb, var(--tertiary), var(--on-surface) 20%); }
+.btn-sm { min-height: 34px; padding: var(--space-xs) var(--space-sm); font-size: 0.8125rem; }
+
+.nav-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  border-bottom: var(--rule);
+  margin-top: var(--space-md);
+  background: var(--background);
+}
+.nav-tab {
+  min-height: 44px;
+  padding: var(--space-sm) var(--space-lg);
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: var(--on-surface-variant);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+}
+.nav-tab:hover { background: var(--surface-container); color: var(--on-surface); }
+.nav-tab.is-active {
+  color: var(--on-surface);
+  font-weight: 600;
+  border-bottom: var(--indicator);
+  background: var(--surface-container);
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  gap: var(--space-md);
+  margin: var(--space-lg) 0;
+}
+.kpi-tile {
+  background: var(--surface-container);
+  padding: var(--space-md);
+  border-bottom: 2px solid transparent;
+}
+.kpi-tile.is-primary { border-bottom: var(--indicator); }
+.kpi-label {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  color: var(--on-surface-variant);
+}
+.kpi-value {
+  font-family: var(--font-label);
+  font-size: 1.875rem;
+  font-weight: 400;
+  line-height: 1.2;
+  margin-top: var(--space-xs);
+  font-variant-numeric: tabular-nums;
+}
+.kpi-sub {
+  font-size: 0.8125rem;
+  color: var(--on-surface-variant);
+  margin-top: var(--space-xs);
+}
+
+.controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  align-items: flex-end;
+  background: var(--surface-container);
+  padding: var(--space-md);
+  margin-bottom: var(--space-md);
+}
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-width: 160px;
+}
+.field-group.grow { flex: 1 1 220px; }
+.field-label {
+  font-size: var(--label-size);
+  font-weight: 500;
+  color: var(--on-surface-variant);
+}
+.input, .select, .textarea {
+  min-height: 40px;
+  padding: var(--space-xs) var(--space-md);
+  background: var(--background);
+  border: 0;
+  border-bottom: var(--field-rule);
+  border-radius: 0;
+  font-size: 0.9375rem;
+  color: var(--on-surface);
+  width: 100%;
+}
+.select { padding-right: var(--space-xl); }
+.textarea { min-height: 96px; padding: var(--space-sm) var(--space-md); resize: vertical; }
+.input:focus, .select:focus, .textarea:focus { border-bottom-color: var(--primary); }
+
+.tab-panel { display: none; padding-top: var(--space-md); }
+.tab-panel.is-active { display: block; }
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-md);
+  border-bottom: var(--rule);
+  padding-bottom: var(--space-sm);
+  margin-bottom: var(--space-md);
+}
+.section-title { font-size: var(--headline-size); font-weight: 600; margin: 0; }
+.layer { background: var(--surface-container); padding: var(--space-md); margin-bottom: var(--space-md); }
+.layer .layer { background: var(--surface-container-high); }
+
+.notice-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  background: var(--surface-container);
+  border-left: 3px solid var(--primary);
+  margin-bottom: var(--space-md);
+  font-size: 0.875rem;
+}
+.notice-strip[data-type="ok"] { border-left-color: var(--positive); background: var(--positive-bg); }
+.notice-strip[data-type="warn"] { border-left-color: var(--warning); background: var(--warning-bg); }
+.notice-strip[data-type="err"] { border-left-color: var(--error); background: var(--error-bg); }
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: var(--rule);
+  background: var(--background);
+}
+table.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+.data-table thead th {
+  background: var(--surface-container-high);
+  color: var(--on-surface);
+  font-weight: 600;
+  font-size: 0.75rem;
+  padding: var(--space-sm) var(--space-xs);
+  border-bottom: var(--rule);
+  text-align: center;
+  white-space: nowrap;
+}
+.data-table thead th.text-left { text-align: left; padding-left: var(--space-sm); }
+.data-table tbody td {
+  padding: 6px var(--space-xs);
+  border-bottom: var(--rule);
+  text-align: center;
+  vertical-align: middle;
+}
+.data-table tbody tr:nth-child(even) { background: var(--surface-container-low); }
+.data-table tbody tr:hover { background: var(--primary-container); }
+.data-table tbody td.text-left { text-align: left; padding-left: var(--space-sm); white-space: nowrap; }
+.data-table tbody td.mono { font-family: var(--font-label); font-size: 0.8125rem; }
+.sticky-col-1 { position: sticky; left: 0; z-index: 2; background: inherit; min-width: 44px; }
+.sticky-col-2 { position: sticky; left: 44px; z-index: 2; background: inherit; min-width: 68px; }
+.sticky-col-3 { position: sticky; left: 112px; z-index: 2; background: inherit; min-width: 190px; border-right: 1px solid var(--outline-variant); }
+.data-table thead th.sticky-col-1,
+.data-table thead th.sticky-col-2,
+.data-table thead th.sticky-col-3 { z-index: 3; background: var(--surface-container-high); }
+
+.att-date-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 52px;
+  padding: 4px;
+  background: var(--background);
+  border: 1px solid var(--outline-variant);
+  cursor: pointer;
+  font-size: 0.7rem;
+  color: var(--on-surface);
+}
+.att-date-btn:hover { border-color: var(--primary); background: var(--primary-container); }
+.att-date-input {
+  width: 66px;
+  font-family: var(--font-label);
+  font-size: 0.72rem;
+  text-align: center;
+  padding: 2px;
+  border: 1px solid var(--primary);
+  background: var(--background);
+}
+.att-cell-btn {
+  width: 36px;
+  height: 32px;
+  border: 1px solid var(--outline-variant);
+  background: var(--background);
+  color: var(--on-surface-variant);
+  font-family: var(--font-label);
+  font-weight: 600;
+  font-size: 0.8125rem;
+  cursor: pointer;
+  border-radius: var(--rounded);
+}
+.att-cell-btn[data-val="/"] { background: var(--positive-bg); color: var(--positive); border-color: var(--positive); }
+.att-cell-btn[data-val="ก"] { background: var(--primary-container); color: var(--on-primary-container); border-color: var(--primary); }
+.att-cell-btn[data-val="ส"] { background: var(--warning-bg); color: var(--warning); border-color: var(--warning); }
+.att-cell-btn[data-val="ป"] { background: var(--purple-bg); color: var(--data-2); border-color: var(--data-2); }
+.att-cell-btn[data-val="ล"] { background: var(--teal-bg); color: var(--data-3); border-color: var(--data-3); }
+.att-cell-btn[data-val="ข"] { background: var(--error-bg); color: var(--error); border-color: var(--error); }
+
+.mode-pill-row { display: flex; flex-wrap: wrap; gap: var(--space-xs); align-items: center; }
+.mode-pill {
+  min-height: 34px;
+  padding: 4px var(--space-sm);
+  border: 1px solid var(--outline);
+  background: var(--background);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.mode-pill.is-active { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
+
+.score-input {
+  width: 48px;
+  height: 30px;
+  text-align: center;
+  font-family: var(--font-label);
+  font-size: 0.8125rem;
+  border: 1px solid var(--outline-variant);
+  background: var(--background);
+  color: var(--on-surface);
+  padding: 2px;
+}
+.score-input:focus { border-color: var(--primary); background: var(--primary-container); }
+.score-input.invalid { border-color: var(--error); background: var(--error-bg); }
+.grade-badge {
+  display: inline-block;
+  min-width: 38px;
+  padding: 2px 6px;
+  font-family: var(--font-label);
+  font-weight: 600;
+  font-size: 0.8125rem;
+  text-align: center;
+  background: var(--surface-container-high);
+}
+.grade-badge[data-tier="high"] { background: var(--positive-bg); color: var(--positive); }
+.grade-badge[data-tier="mid"] { background: var(--primary-container); color: var(--on-primary-container); }
+.grade-badge[data-tier="low"] { background: var(--warning-bg); color: var(--warning); }
+.grade-badge[data-tier="zero"] { background: var(--error-bg); color: var(--error); }
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
+  gap: var(--space-lg);
+}
+.room-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+  gap: var(--space-sm);
+}
+.room-card {
+  background: var(--surface-container);
+  padding: var(--space-md);
+  border-left: 3px solid var(--outline);
+  cursor: pointer;
+  text-align: left;
+  border-top: 0; border-right: 0; border-bottom: 0;
+  transition: background-color var(--dur-micro) var(--ease-out);
+}
+.room-card:hover { background: var(--surface-container-high); }
+.room-card.is-selected { border-left-color: var(--primary); background: var(--primary-container); }
+
+.bar-row {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) 56px;
+  gap: var(--space-sm);
+  align-items: center;
+  margin-bottom: var(--space-xs);
+  font-size: 0.8125rem;
+}
+.bar-track { height: 14px; background: var(--surface-container-high); position: relative; }
+.bar-fill { height: 100%; background: var(--data-1); transition: width var(--dur-short) var(--ease-out); }
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgb(22 22 22 / 0.55);
+  z-index: 50;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-md);
+}
+.modal-backdrop.is-open { display: flex; }
+.modal-box {
+  background: var(--background);
+  width: 100%;
+  max-width: 680px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: var(--space-lg);
+  box-shadow: var(--shadow-2);
+  border-top: 3px solid var(--primary);
+}
+
+@media (max-width: 640px) {
+  .top-header { padding: var(--space-md); }
+  .page-shell { padding: 0 var(--space-sm) var(--space-xl); }
+  .nav-tab { padding: var(--space-sm) var(--space-md); font-size: 0.875rem; flex: 1 1 auto; justify-content: center; }
+  .sticky-col-2 { display: none; }
+  .sticky-col-3 { left: 44px; min-width: 140px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  .header-actions, .nav-tabs, .controls-bar, .no-print { display: none !important; }
+  .tab-panel { display: block !important; }
+}
+</style>
+</head>
+<body>
+
+<header class="top-header">
+  <div class="header-top-row">
+    <div>
+      <div class="header-kicker" id="hdrKicker">โรงเรียนพิชัย • กลุ่มสาระการเรียนรู้สุขศึกษาและพลศึกษา</div>
+      <h1 class="headline" id="hdrTitle">ระบบเช็คชื่อและ<strong>บันทึกผลการเรียน</strong></h1>
+      <div class="header-sub" id="hdrSub">ผู้สอน: นายณรรฐพงษ์ แย้งจันทร์ • ภาคเรียนที่ 2/2569 (1 พ.ย. 2569 – 28 ก.พ. 2570)</div>
+    </div>
+    <div class="header-actions no-print">
+      <button type="button" class="btn btn-primary btn-sm" id="btnAddHome" onclick="openPwaModal()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12" y2="18"/></svg>
+        เพิ่มลงหน้าจอหลัก
+      </button>
+      <button type="button" class="btn btn-outline btn-sm" onclick="exportAllCSV()">ส่งออก CSV ทั้งหมด</button>
+      <button type="button" class="btn btn-sm" onclick="backupJSON()">สำรอง (.json)</button>
+      <button type="button" class="btn btn-sm" onclick="triggerRestoreJSON()">กู้คืน (.json)</button>
+      <input type="file" id="restoreFileInput" accept=".json" style="display:none" onchange="handleRestoreJSON(event)">
+    </div>
+  </div>
+  <div class="header-meta-strip">
+    <span class="tag" id="badgeTerm">ภาคเรียนที่ 2/2569</span>
+    <span class="tag tag-neutral" id="badgeRooms">16 ห้องเรียน (16 คาบ/สัปดาห์)</span>
+    <span class="tag tag-neutral" id="badgeStudents">นักเรียนรวม 600 คน</span>
+    <span class="tag tag-neutral">พ22103 สุขศึกษา 3 (ม.2: 12 ห้อง)</span>
+    <span class="tag tag-neutral">พ23103 สุขศึกษา 5 (ม.3: 4 ห้อง)</span>
+    <span class="sync-indicator" id="syncBadge" data-state="ok">ซิงค์: พร้อมเชื่อมต่อ</span>
+  </div>
+  <nav class="nav-tabs no-print" aria-label="เมนูหลัก">
+    <button type="button" class="nav-tab is-active" data-tab="overview" onclick="switchTab('overview')">ภาพรวม &amp; ตารางสอน</button>
+    <button type="button" class="nav-tab" data-tab="attendance" onclick="switchTab('attendance')">เช็คชื่อ (6 สถานะ)</button>
+    <button type="button" class="nav-tab" data-tab="grading" onclick="switchTab('grading')">บันทึกคะแนน &amp; เกรด</button>
+    <button type="button" class="nav-tab" data-tab="sgs" onclick="switchTab('sgs')">สรุปผล SGS &amp; คุณลักษณะฯ</button>
+    <button type="button" class="nav-tab" data-tab="settings" onclick="switchTab('settings')">ตั้งค่าระบบ &amp; Google Sheets</button>
+  </nav>
+</header>
+
+<main class="page-shell">
+  <div id="globalNotice" class="notice-strip" style="display:none;" role="status">
+    <span id="globalNoticeText"></span>
+    <button type="button" class="btn btn-sm btn-ghost" onclick="hideNotice()">ปิด</button>
+  </div>
+
+  <!-- TAB 1: OVERVIEW & TIMETABLE -->
+  <section id="panel-overview" class="tab-panel is-active">
+    <div class="kpi-grid" id="overviewKpis"></div>
+
+    <div class="grid-2">
+      <div>
+        <div class="section-head">
+          <h2 class="section-title">เลือกห้องเรียนเพื่อเข้าทำงาน</h2>
+          <span class="tag tag-neutral">คลิกที่ห้องเพื่อเช็คชื่อหรือลงคะแนน</span>
+        </div>
+        <div class="room-grid" id="overviewRoomGrid"></div>
+      </div>
+
+      <div>
+        <div class="section-head">
+          <h2 class="section-title">ตารางสอน 16 คาบ / สัปดาห์</h2>
+          <button type="button" class="btn btn-sm" onclick="switchTab('settings')">แก้ไขตารางสอน</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ลำดับ</th>
+                <th>วัน</th>
+                <th>คาบ</th>
+                <th>เวลา</th>
+                <th>รหัสวิชา</th>
+                <th class="text-left">รายวิชา</th>
+                <th>ชั้น/ห้อง</th>
+                <th>ห้องเรียน</th>
+              </tr>
+            </thead>
+            <tbody id="overviewTimetableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: ATTENDANCE -->
+  <section id="panel-attendance" class="tab-panel">
+    <div class="controls-bar">
+      <div class="field-group">
+        <label class="field-label" for="attRoomSelect">เลือกห้องเรียน</label>
+        <select class="select" id="attRoomSelect" onchange="onSelectRoom(this.value)"></select>
+      </div>
+      <div class="field-group grow">
+        <label class="field-label" for="attSearchInput">ค้นหานักเรียน (ชื่อ หรือ เลขประจำตัว)</label>
+        <input class="input" type="text" id="attSearchInput" placeholder="พิมพ์ชื่อ หรือรหัส 5 หลัก..." oninput="renderAttendanceTable()">
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="attActiveColSelect">คาบเรียนที่จะเช็ค</label>
+        <select class="select" id="attActiveColSelect"></select>
+      </div>
+      <div class="field-group">
+        <span class="field-label">จัดการคาบ &amp; รายชื่อ</span>
+        <div style="display:flex; gap:var(--space-xs); flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="markAllPresent()">มาเรียนทั้งคาบ (/)</button>
+          <button type="button" class="btn btn-sm" onclick="addAttendanceWeek()">+ เพิ่มคาบ</button>
+          <button type="button" class="btn btn-sm" onclick="openRosterModal()">จัดการรายชื่อ</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="layer" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-sm);">
+      <div class="mode-pill-row">
+        <span class="field-label" style="margin-right:var(--space-xs);">โหมดคลิกเช็คชื่อด่วน:</span>
+        <button type="button" class="mode-pill is-active" data-mode="cycle" onclick="setAttClickMode('cycle', this)">สลับวน 6 สถานะ</button>
+        <button type="button" class="mode-pill" data-mode="/" onclick="setAttClickMode('/', this)">/ มาเรียน</button>
+        <button type="button" class="mode-pill" data-mode="ก" onclick="setAttClickMode('ก', this)">ก ร่วมกิจกรรม</button>
+        <button type="button" class="mode-pill" data-mode="ส" onclick="setAttClickMode('ส', this)">ส มาสาย</button>
+        <button type="button" class="mode-pill" data-mode="ป" onclick="setAttClickMode('ป', this)">ป ลาป่วย</button>
+        <button type="button" class="mode-pill" data-mode="ล" onclick="setAttClickMode('ล', this)">ล ลากิจ</button>
+        <button type="button" class="mode-pill" data-mode="ข" onclick="setAttClickMode('ข', this)">ข ขาดเรียน</button>
+        <button type="button" class="mode-pill" data-mode="" onclick="setAttClickMode('', this)">ล้างค่า</button>
+      </div>
+      <span class="tag tag-neutral">คลิกที่วันที่ในหัวตารางเพื่อแก้ไขวันที่อิสระ</span>
+    </div>
+
+    <div class="kpi-grid" id="attRoomStats"></div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead id="attTableHead"></thead>
+        <tbody id="attTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TAB 3: GRADING -->
+  <section id="panel-grading" class="tab-panel">
+    <div class="controls-bar">
+      <div class="field-group">
+        <label class="field-label" for="gradeRoomSelect">เลือกห้องเรียน</label>
+        <select class="select" id="gradeRoomSelect" onchange="onSelectRoom(this.value)"></select>
+      </div>
+      <div class="field-group grow">
+        <label class="field-label" for="gradeSearchInput">ค้นหานักเรียน</label>
+        <input class="input" type="text" id="gradeSearchInput" placeholder="พิมพ์ชื่อ หรือรหัสประจำตัว..." oninput="renderGradingTable()">
+      </div>
+      <div class="field-group">
+        <span class="field-label">ส่งออก / คะแนนด่วน</span>
+        <div style="display:flex; gap:var(--space-xs); flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm" onclick="fillDemoFullTasks()">ติ๊กงาน 1-5 ครบทุกคน</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="exportRoomCSV('scores')">ส่งออก CSV ห้องนี้</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="kpi-grid" id="gradeSummaryKpis"></div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th rowspan="2" class="sticky-col-1">ที่</th>
+            <th rowspan="2" class="sticky-col-2">รหัส</th>
+            <th rowspan="2" class="sticky-col-3 text-left">ชื่อ-สกุล</th>
+            <th colspan="6">หน่วยที่ 1 (10)</th>
+            <th>น.2</th>
+            <th>น.3</th>
+            <th>ก่อนกลาง</th>
+            <th>กลางภาค</th>
+            <th colspan="6">หน่วยที่ 4 (10)</th>
+            <th>น.5</th>
+            <th>น.6</th>
+            <th>หลังกลาง</th>
+            <th>รวมเก็บ</th>
+            <th>ปลายภาค</th>
+            <th>รวม</th>
+            <th>เกรด</th>
+          </tr>
+          <tr>
+            <th>ง1 (2)</th><th>ง2 (2)</th><th>ง3 (2)</th><th>ง4 (2)</th><th>ง5 (2)</th><th>รวม</th>
+            <th>(10)</th><th>(10)</th><th>(30)</th><th>(20)</th>
+            <th>ง1 (2)</th><th>ง2 (2)</th><th>ง3 (2)</th><th>ง4 (2)</th><th>ง5 (2)</th><th>รวม</th>
+            <th>(10)</th><th>(10)</th><th>(30)</th><th>(60)</th><th>(20)</th><th>(100)</th><th>(0–4)</th>
+          </tr>
+        </thead>
+        <tbody id="gradeTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TAB 4: SGS & ATTRIBUTES -->
+  <section id="panel-sgs" class="tab-panel">
+    <div class="controls-bar">
+      <div class="field-group">
+        <label class="field-label" for="sgsRoomSelect">เลือกห้องเรียน</label>
+        <select class="select" id="sgsRoomSelect" onchange="onSelectRoom(this.value)"></select>
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="sgsViewMode">รูปแบบตาราง SGS</label>
+        <select class="select" id="sgsViewMode" onchange="renderSgsTab()">
+          <option value="summary">1. สรุปคะแนน SGS (น.1–น.6 + กลาง/ปลาย + เกรด)</option>
+          <option value="reading">2. การอ่าน คิดวิเคราะห์ และเขียน (5 ข้อ)</option>
+          <option value="traits">3. คุณลักษณะอันพึงประสงค์ 8 ประการ</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <span class="field-label">ดำเนินการ</span>
+        <div style="display:flex; gap:var(--space-xs); flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="applyAutoEvalRoom()">คำนวณคุณลักษณะฯ &amp; อ่านคิดฯ อัตโนมัติทั้งห้อง</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="exportRoomCSV('sgs')">ส่งออก CSV SGS</button>
+          <button type="button" class="btn btn-sm" onclick="window.print()">พิมพ์หน้านี้</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="notice-strip" data-type="ok">
+      <span>เกณฑ์ประเมินอัตโนมัติตามเอกสารโรงเรียนพิชัย: เกรด 0–1.5 = <strong>1</strong> (ปรับปรุง/ผ่าน) | เกรด 2–2.5 = <strong>2</strong> (ดี) | เกรด 3–4 = <strong>3</strong> (ดีเยี่ยม) — คลิกปรับรายบุคคลได้</span>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:var(--space-md);">
+      <div class="layer">
+        <div class="kpi-label" style="margin-bottom:var(--space-sm);">การกระจายเกรด (8 ระดับ) ของห้องที่เลือก</div>
+        <div id="gradeDistBars"></div>
+      </div>
+      <div class="layer">
+        <div class="kpi-label" style="margin-bottom:var(--space-sm);">สรุปผลประเมินอ่าน คิดวิเคราะห์ฯ และคุณลักษณะฯ</div>
+        <div id="evalSummaryStats"></div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead id="sgsTableHead"></thead>
+        <tbody id="sgsTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TAB 5: SETTINGS & GOOGLE SHEETS SYNC -->
+  <section id="panel-settings" class="tab-panel">
+    <div class="grid-2">
+      <div>
+        <div class="section-head">
+          <h2 class="section-title">1. ข้อมูลระบบและจัดการภาคเรียน (Multi-Term)</h2>
+        </div>
+        <div class="layer">
+          <div class="controls-bar" style="padding:0; background:transparent; margin-bottom:var(--space-md);">
+            <div class="field-group grow">
+              <label class="field-label" for="termSelect">ภาคเรียนที่ใช้งานอยู่</label>
+              <select class="select" id="termSelect" onchange="switchTerm(this.value)"></select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="newTermInput">เพิ่มภาคเรียนใหม่ (เช่น 1/2570)</label>
+              <div style="display:flex; gap:var(--space-xs);">
+                <input class="input" type="text" id="newTermInput" placeholder="เช่น 1/2570" style="width:130px;">
+                <button type="button" class="btn btn-primary btn-sm" onclick="createNewTerm()">+ สร้างภาคเรียน</button>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:grid; gap:var(--space-sm);">
+            <div class="field-group">
+              <label class="field-label" for="cfgSchool">ชื่อโรงเรียน</label>
+              <input class="input" type="text" id="cfgSchool">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="cfgTeacher">ชื่อผู้สอน</label>
+              <input class="input" type="text" id="cfgTeacher">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="cfgDept">กลุ่มสาระการเรียนรู้</label>
+              <input class="input" type="text" id="cfgDept">
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:var(--space-sm);">
+              <div class="field-group">
+                <label class="field-label" for="cfgTermLabel">ภาคเรียน / ปีการศึกษา</label>
+                <input class="input" type="text" id="cfgTermLabel">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="cfgDateRange">ช่วงวันที่ภาคเรียน</label>
+                <input class="input" type="text" id="cfgDateRange">
+              </div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:var(--space-sm);">
+              <div class="field-group">
+                <label class="field-label" for="cfgSubjM2">รหัส/ชื่อวิชา ม.2</label>
+                <input class="input" type="text" id="cfgSubjM2">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="cfgSubjM3">รหัส/ชื่อวิชา ม.3</label>
+                <input class="input" type="text" id="cfgSubjM3">
+              </div>
+            </div>
+            <div style="display:flex; gap:var(--space-sm); margin-top:var(--space-sm);">
+              <button type="button" class="btn btn-primary" onclick="saveGeneralSettings()">บันทึกการตั้งค่าระบบ</button>
+              <button type="button" class="btn btn-danger" id="btnResetTerm" onclick="resetCurrentTermData(this)">ล้างข้อมูลภาคเรียนนี้</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-head" style="margin-top:var(--space-lg);">
+          <h2 class="section-title">2. ซิงค์ข้ามอุปกรณ์ผ่าน Google Sheets</h2>
+        </div>
+        <div class="layer">
+          <div class="field-group" style="margin-bottom:var(--space-sm);">
+            <label class="field-label" for="cfgGasUrl">Google Apps Script Web App URL</label>
+            <input class="input" type="url" id="cfgGasUrl" placeholder="วาง URL ที่ Deploy จาก Apps Script (ลงท้าย /exec)">
+          </div>
+          <div style="display:flex; align-items:center; gap:var(--space-sm); margin-bottom:var(--space-md);">
+            <input type="checkbox" id="cfgAutoSync" onchange="toggleAutoSync(this.checked)" style="width:18px; height:18px;">
+            <label for="cfgAutoSync" style="font-size:0.875rem; cursor:pointer;">ซิงค์ข้อมูลอัตโนมัติขึ้น Google Sheets ทุกครั้งที่มีการแก้ไข (แยก Key ตามภาคเรียนและห้องเรียน)</label>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:var(--space-sm); margin-bottom:var(--space-md);">
+            <button type="button" class="btn btn-primary btn-sm" onclick="saveGasSettings()">บันทึก URL</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="testGasConnection()">ทดสอบการเชื่อมต่อ</button>
+            <button type="button" class="btn btn-success btn-sm" onclick="pushAllToGoogleSheets()">บันทึกข้อมูลขึ้น Sheets (POST)</button>
+            <button type="button" class="btn btn-sm" onclick="pullFromGoogleSheets()">ดึงข้อมูลจาก Sheets (GET)</button>
+          </div>
+          <div id="gasLogBox" class="sync-indicator" data-state="ok" style="width:100%; padding:var(--space-sm);">พร้อมใช้งาน — เชื่อมต่อ URL อัตโนมัติแล้ว</div>
+
+          <details style="margin-top:var(--space-md);">
+            <summary style="cursor:pointer; font-weight:600; font-size:0.875rem; color:var(--primary);">ดูโค้ด Google Apps Script สำหรับวางใน Google Sheets</summary>
+            <pre id="gasCodeSample" style="background:var(--background); padding:var(--space-sm); border:var(--rule); font-family:var(--font-label); font-size:0.75rem; overflow-x:auto; margin-top:var(--space-sm);">function doGet(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName('DB') || ss.insertSheet('DB');
+  var rows = sh.getDataRange().getValues();
+  var data = {};
+  for (var i = 0; i &lt; rows.length; i++) {
+    if (rows[i][0]) {
+      try { data[rows[i][0]] = JSON.parse(rows[i][1]); } catch(err) {}
+    }
+  }
+  return ContentService.createTextOutput(JSON.stringify({ status: 'ok', data: data }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  var body = JSON.parse(e.postData.contents);
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName('DB') || ss.insertSheet('DB');
+  var rows = sh.getDataRange().getValues();
+  var key = body.key;
+  var jsonStr = JSON.stringify(body.data);
+  var found = -1;
+  for (var i = 0; i &lt; rows.length; i++) {
+    if (rows[i][0] === key) { found = i + 1; break; }
+  }
+  if (found &gt; 0) { sh.getRange(found, 2).setValue(jsonStr); }
+  else { sh.appendRow([key, jsonStr]); }
+  return ContentService.createTextOutput(JSON.stringify({ status: 'ok', key: key }))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+          </details>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-head">
+          <h2 class="section-title">3. แก้ไขตารางสอนและห้องเรียน (16 คาบ)</h2>
+          <button type="button" class="btn btn-primary btn-sm" onclick="saveTimetableEdits()">บันทึกตารางสอน</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ลำดับ</th>
+                <th>วัน</th>
+                <th>คาบที่</th>
+                <th>เวลา</th>
+                <th>รหัสวิชา</th>
+                <th>รายวิชา</th>
+                <th>ชั้น/ห้อง</th>
+                <th>ห้องเรียน</th>
+              </tr>
+            </thead>
+            <tbody id="settingsTimetableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- MODAL: ROSTER MANAGEMENT -->
+<div class="modal-backdrop" id="rosterModal" role="dialog" aria-modal="true" aria-labelledby="rosterModalTitle">
+  <div class="modal-box">
+    <div class="section-head">
+      <h3 class="section-title" id="rosterModalTitle">จัดการรายชื่อนักเรียน</h3>
+      <button type="button" class="btn btn-sm" onclick="closeRosterModal()">✕ ปิด</button>
+    </div>
+    <p style="font-size:0.875rem; color:var(--on-surface-variant); margin-top:0;">
+      วางข้อมูลจาก Excel หรือแก้ไขทีละบรรทัด รูปแบบ: <code>เลขที่ [Tab หรือ |] เลขประจำตัว [Tab หรือ |] ชื่อ-นามสกุล</code>
+    </p>
+    <textarea class="textarea" id="rosterTextarea" rows="12" style="font-family:var(--font-label); font-size:0.8125rem;"></textarea>
+    <div style="display:flex; justify-content:flex-end; gap:var(--space-sm); margin-top:var(--space-md);">
+      <button type="button" class="btn" onclick="closeRosterModal()">ยกเลิก</button>
+      <button type="button" class="btn btn-primary" onclick="saveRosterEdits()">บันทึกรายชื่อ</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: PWA / ADD TO HOME SCREEN -->
+<div class="modal-backdrop" id="pwaModal" role="dialog" aria-modal="true" aria-labelledby="pwaModalTitle">
+  <div class="modal-box">
+    <div class="section-head">
+      <h3 class="section-title" id="pwaModalTitle">เพิ่มระบบเช็คชื่อ-คะแนนลงหน้าจอหลัก (PWA)</h3>
+      <button type="button" class="btn btn-sm" onclick="closePwaModal()">✕ ปิด</button>
+    </div>
+    <div class="layer">
+      <div style="font-weight:600; margin-bottom:var(--space-xs);">สำหรับ iPad / iPhone (Safari)</div>
+      <ol style="margin:0; padding-left:1.25rem; font-size:0.875rem;">
+        <li>เปิดไฟล์นี้ในเบราว์เซอร์ <strong>Safari</strong></li>
+        <li>แตะปุ่ม <strong>แชร์ (Share)</strong> ที่แถบด้านบน/ล่าง</li>
+        <li>เลือก <strong>"เพิ่มไปยังหน้าจอโฮม" (Add to Home Screen)</strong> แล้วกดเพิ่ม</li>
+      </ol>
+    </div>
+    <div class="layer">
+      <div style="font-weight:600; margin-bottom:var(--space-xs);">สำหรับ Android / Chrome / Edge</div>
+      <ol style="margin:0; padding-left:1.25rem; font-size:0.875rem;">
+        <li>เปิดในเบราว์เซอร์ <strong>Chrome</strong></li>
+        <li>แตะเมนู <strong>⋮ (3 จุดมุมขวาบน)</strong> หรือกดปุ่มติดตั้งด้านล่าง</li>
+        <li>เลือก <strong>"ติดตั้งแอป" (Install App)</strong> หรือ <strong>"เพิ่มลงในหน้าจอหลัก"</strong></li>
+      </ol>
+    </div>
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm); margin-top:var(--space-md);">
+      <span id="pwaInstallStatus" style="font-size:0.8125rem; color:var(--on-surface-variant);">รองรับโหมดเต็มหน้าจอบน iPad และมือถือ</span>
+      <button type="button" class="btn btn-primary" id="btnTriggerNativePwa" onclick="triggerNativePwaInstall()" style="display:none;">ติดตั้งแอปทันที</button>
+    </div>
+  </div>
+</div>
+
+<api-shim></api-shim>
+
+<script>
+const DEFAULT_TIMETABLE = [
+  { no: 1, day: `จันทร์`, period: `คาบที่ 1`, time: `08.30-09.25`, code: `พ22103`, subject: `สุขศึกษา 3`, roomId: `m2_10`, roomLabel: `ม.2/10`, classroom: `ห้อง 423` },
+  { no: 2, day: `จันทร์`, period: `คาบที่ 5`, time: `12.10-13.05`, code: `พ22103`, subject: `สุขศึกษา 3`, roomId: `m2_3`, roomLabel: `ม.2/3`, classroom: `ห้อง 224` },
+  { no: 3, day: `จันทร์`, period: `คาบที่ 6`, time: `13.05-14.00`, code: `พ22103`, subject: `สุขศึกษา 3`, roomId: `m2_12`, roomLabel: `ม.2/12`, classroom: `ห้อง 314` },
+  { no: 4, day: `จันทร์`, period: `คาบที่ 7`, time: `14.00-14.55`, code: `พ23103`, subject: `สุขศึกษา 5`, roomId: `m3_8`, roomLabel: `ม.3/8`, classroom: `ห้อง 334` },
+  { no: 5, day: `อังคาร`, period: `คาบที่ 3`, time: `10.20-11.15`, code: `พ22103`, subject: `สุขศึกษา 3`, roomId: `m2_9`, roomLabel: `ม.2/9`, classroom: `ห้อง 422` },
+  { no: 6, day: `อังคาร`, period: `คาบที่ 5`, time: `12.10-13.05`, code: `พ22103`, subject: `สุขศึกษา 3`, roomId: `m2_6`, roomLabel: `ม.2/6`, classroom: `ห้อง 526` },
+  { no: 7, day: `อังคาร`, period: `คาบที่ 6`, time: `13.05-14.00`, code: `พ22103`, subject: `สุขศึกษา 3`, roomId: `m2_5`, roomLabel: `ม.2/5`, classroom: `ห้อง 222` },
+  { no: 8, day: `พุธ`, period: `คาบที่ 1`, time: `08.30-09.25`, code: `พ23103`, subject: `สุขศึกษา 5`, roomId: `m3_12`, roomLabel: `ม.3/12`, classroom: `ห้อง 316` },
+  { no: 9, day: `พุธ`, period: `คาบที่ 2`, time: `09.25-10.20`, code: `พ22103`, subject: `สุขศึกษา 3`, roomId: `m2_7`, roomLabel: `ม.2/7`, classroom: `ห้อง 524` },
+  { no: 10, day: `พุธ`, period: `คาบที่ 5`, time: `12.10-13.05`, code: `พ22103`, subject: `สุขศึกษา 3`, roomId: `m2_2`, roomLabel: `ม.2/2`, classroom: `ห้อง 235` },
+  { no: 11, day: `พุธ`, period: `คาบที่ 7`, time: `14.00-14.55`, code: `พ23103`, subject: `สุขศึกษา 5`, roomId: `m3_10`, roomLabel: `ม.3/10`, classroom: `ห้อง 332` },
+  { no: 12, day: `พฤหัสบดี`, period: `คาบที่ 1`, time: `08.30-09.25`, code: `พ22103`, subject: `สุขศึกษา 3`, roomId: `m2_8`, roomLabel: `ม.2/8`, classroom: `ห้อง 523` },
+  { no: 13, day: `พฤหัสบดี`, period: `คาบที่ 2`, time: `09.25-10.20`, code: `พ22103`, subject: `สุขศึกษา 3`, roomId: `m2_11`, roomLabel: `ม.2/11`, classroom: `ห้อง 313` },
+  { no: 14, day: `พฤหัสบดี`, period: `คาบที่ 5`, time: `12.10-13.05`, code: `พ22103`, subject: `สุขศึกษา 3`, roomId: `m2_1`, roomLabel: `ม.2/1`, classroom: `ห้อง 234` },
+  { no: 15, day: `ศุกร์`, period: `คาบที่ 5`, time: `12.10-13.05`, code: `พ22103`, subject: `สุขศึกษา 3`, roomId: `m2_4`, roomLabel: `ม.2/4`, classroom: `ห้อง 223` },
+  { no: 16, day: `ศุกร์`, period: `คาบที่ 8`, time: `14.55-15.50`, code: `พ23103`, subject: `สุขศึกษา 5`, roomId: `m3_6`, roomLabel: `ม.3/6`, classroom: `ห้อง 336` }
+];
+
+const ROOM_META = [
+  { id: `m2_1`, label: `ม.2/1`, classroom: `ห้อง 234`, code: `พ22103`, subject: `สุขศึกษา 3`, plan: `Enrichment Science Classroom (ESC)`, raw: `1|27932|เด็กชายจิรภัทร ยี่อินทร์
+2|27933|เด็กชายจิระศักดิ์ ชูจิตต์
+3|27934|เด็กชายณัฐภัทร มีอัฐมั่น
+4|27935|เด็กชายณัฐภัทร มิ่งเทศ
+5|27938|เด็กชายธิติพัทธ์ จันทรา
+6|27939|เด็กชายธีรนพ ดีก่อผล
+7|27942|เด็กชายพีรัช เจริญพัฒนกูล
+8|27943|เด็กชายภัคพล นุ่มน้อย
+9|27947|เด็กชายศุภณัฐ สำเภาทอง
+10|27948|เด็กชายสรวิชญ์ อินอิว
+11|27968|เด็กชายกันต์ธีภพ แก้วแดง
+12|27970|เด็กชายจักรภัทร สร้อยแสง
+13|27972|เด็กชายธนกฤต ศรีประเสริฐ
+14|27973|เด็กชายธนวรรธน์ อรุณรัตน์
+15|27951|เด็กหญิงชนินท์นาถ ทรัพย์เมือง
+16|27954|เด็กหญิงนริศรา อ่อนน่วมน้อย
+17|27955|เด็กหญิงบุณยาพร อภัยพัฒน์
+18|27956|เด็กหญิงปวีณ์สุดา เรือนเหลือ
+19|27957|เด็กหญิงปิยธิดา จุ้ยสีแก้ว
+20|27958|เด็กหญิงพิชญนินท์ ม่วงเอี่ยม
+21|27960|เด็กหญิงภูริชญา ปานเกิด
+22|27961|เด็กหญิงมีรดา มีดา
+23|27962|เด็กหญิงลภัสรดา พรมมิ
+24|27963|เด็กหญิงวรัญชญา มีรอด
+25|27965|เด็กหญิงสิริกัญญา พุดหอมโพธิ์
+26|27981|เด็กหญิงแพรวา ยอดอยู่ดี
+27|27982|เด็กหญิงกนกวรรณ บุญเลี้ยง
+28|27983|เด็กหญิงกัญญารัตน์ โกศัลวิตร
+29|27986|เด็กหญิงจุฑารัตน์ กอบแก้ว
+30|27988|เด็กหญิงชนิญานันทน์ สุจาคำ
+31|27989|เด็กหญิงชัญญานุช เรือนเหลือ
+32|27992|เด็กหญิงพิชชาภา แก้วแดง
+33|27994|เด็กหญิงพิชญาภา ยิ้มสวน
+34|27999|เด็กหญิงสุรีย์นิภา กล่อมพงษ์
+35|28002|เด็กหญิงไอยวริญท์ ไล้สม
+36|28436|เด็กหญิงณัฏฐ์ธมน ปิ่นโชติกาญจนกุล` },
+  { id: `m2_2`, label: `ม.2/2`, classroom: `ห้อง 235`, code: `พ22103`, subject: `สุขศึกษา 3`, plan: `Enrichment Science Classroom (ESC)`, raw: `1|27931|เด็กชายจักรธร เที่ยงน้อย
+2|27936|เด็กชายทัดเทพ สวัสดิ์ประวิทย์
+3|27937|เด็กชายทีปกร ทองแว่น
+4|27940|เด็กชายนราวิชญ์ บุญเสือ
+5|27941|เด็กชายปรเมศวร์ ทองก้อนแก้ว
+6|27944|เด็กชายภูริณัฐ แสนประสิทธิ์
+7|27945|เด็กชายวชิรวิทย์ แล้วด้วง
+8|27946|เด็กชายวรนน พุ่มพวง
+9|27949|เด็กชายสุรสิทธิ์ เกสร
+10|27950|เด็กชายอชิระ สัมฤทธิ์
+11|27967|เด็กชายกฤษฎิ์ภูมิ ภุมราดี
+12|27969|เด็กชายกันตพิชญ์ เพ็ชร์โรจน์
+13|27971|เด็กชายชิติพัทธ์ นกเดช
+14|27974|เด็กชายปัณณวิชญ์ สวนจันทร์
+15|27975|เด็กชายพีรพล สุขผดุง
+16|27976|เด็กชายภาณุวิชญ์ อินเหล็ก
+17|27977|เด็กชายวรากร สังข์บัวแก้ว
+18|27978|เด็กชายศตคุณ เสริมแสง
+19|27979|เด็กชายอัครินทร์ แป้นมา
+20|27980|เด็กชายอิทธิพัฒน์ ปั้นโต
+21|27952|เด็กหญิงญาณิศา สมเชื้อ
+22|27953|เด็กหญิงณฐอร ม่วงประเสริฐ
+23|27964|เด็กหญิงศิริสุข เฟื่องถี่
+24|27966|เด็กหญิงสุภัสสร มาศสุวรรณ
+25|27984|เด็กหญิงกานต์ปพา เชื้อสิงห์
+26|27985|เด็กหญิงจารุกันย์ โพธิ์เล็ก
+27|27987|เด็กหญิงชนากานต์ อินทร์หอม
+28|27990|เด็กหญิงนันทวรรณ จันทร์ดำ
+29|27991|เด็กหญิงพัฒนพร สั่งการ
+30|27993|เด็กหญิงพิชญาภา ทรัพย์พะนะ
+31|27995|เด็กหญิงวชิราภรณ์ สอนเนตร
+32|27996|เด็กหญิงวรัชยา บางศรี
+33|27997|เด็กหญิงวรินญา บัวทอง
+34|27998|เด็กหญิงสุชาดา แช่มใย
+35|28000|เด็กหญิงอนันตญา ภักดีณรงค์
+36|28001|เด็กหญิงเอกวารี โรจน์บุญถึง` },
+  { id: `m2_3`, label: `ม.2/3`, classroom: `ห้อง 224`, code: `พ22103`, subject: `สุขศึกษา 3`, plan: `วิทยาศาสตร์ คณิตศาสตร์ และเทคโนโลยี (Coding)`, raw: `1|28003|เด็กชายกมล จีนทั่ง
+2|28004|เด็กชายกฤตวิทย์ รอดเชื้อ
+3|28005|เด็กชายคณินทร์ คุ้มทัศ
+4|28006|เด็กชายชนาธิป รักษ์ใส
+5|28007|เด็กชายชาญชัย ช่วยคุ้ม
+6|28008|เด็กชายณัฐภณ ก้อนเจริญ
+7|28009|เด็กชายณัฐภวิศ ทะวงษา
+8|28010|เด็กชายณัฐภูมิ ฉมังวิภา
+9|28011|เด็กชายณิชคุณ แสงสอน
+10|28012|เด็กชายธงไชย เริงหิรัญ
+11|28013|เด็กชายนิชคุณ จีนย้าย
+12|28014|เด็กชายปัณณวิชญ์ โพธิ์หิรัญ
+13|28015|เด็กชายปุญญพัฒน์ เปียอยู่
+14|28016|เด็กชายภัทรชา รอดภัย
+15|28017|เด็กชายวีร์ดนัย ภักดีณรงค์
+16|28018|เด็กชายษะกีฟ ราชเสวี
+17|28019|เด็กหญิงกัญญาณัฐ ตามา
+18|28020|เด็กหญิงกัญญาณัฐ กิ่งทั่ง
+19|28021|เด็กหญิงเขมินทรา ปาหล้า
+20|28022|เด็กหญิงชนกนาถ ต๊ะประจำ
+21|28023|เด็กหญิงชลลดา ทองก่อ
+22|28024|เด็กหญิงชาญวาส จันทร์พรม
+23|28025|เด็กหญิงญาณัตพัชข์ สุขชู
+24|28026|เด็กหญิงณัฐธิดา ระโส
+25|28027|เด็กหญิงธนสร พานทอง
+26|28028|เด็กหญิงธัญชนก ทองเทศ
+27|28029|เด็กหญิงพัชรพร ปะติตัง
+28|28030|เด็กหญิงพิทยานันท์ ทับชัย
+29|28031|เด็กหญิงเพชรฤดี แจ่มแจ้ง
+30|28032|เด็กหญิงยลดา ต่ายวัลย์
+31|28033|เด็กหญิงรัฎฎาวรรณ เอี่ยมทอง
+32|28034|เด็กหญิงรัตติยากร เสาหงษ์
+33|28035|เด็กหญิงวราพร ขำหลักร้อย
+34|28036|เด็กหญิงวศินี มีรอด
+35|28037|เด็กหญิงวิมลสิริ แซ่ตั้น
+36|28038|เด็กหญิงวิรดา มั่นอ้น
+37|28039|เด็กหญิงสุติภา มั่นคง
+38|28040|เด็กหญิงสุทมา ทุมทอง
+39|28041|เด็กหญิงอริยา ศรีทอง
+40|28042|เด็กหญิงอัญมณี สลีสองสม` },
+  { id: `m2_4`, label: `ม.2/4`, classroom: `ห้อง 223`, code: `พ22103`, subject: `สุขศึกษา 3`, plan: `วิทยาศาสตร์พลังสิบ`, raw: `1|28043|เด็กชายกฤตภาส ศรีพัทลกุล
+2|28044|เด็กชายกิตติศักดิ์ สังวาลย์ทอง
+3|28045|เด็กชายจิรณัฐ มหาพันธ์
+4|28046|เด็กชายชัยพล เภารอด
+5|28047|เด็กชายณัฐวรรธ เพ็งคง
+6|28048|เด็กชายณัฐวัฒน์ บุญต่อ
+7|28049|เด็กชายทวีชัย ศรีโกศล
+8|28050|เด็กชายธนกฤษ ปัจจัยโคถา
+9|28051|เด็กชายธรรมภณ เกตุสุวรรณ
+10|28052|เด็กชายปัณณทัต ผิววงษ์
+11|28053|เด็กชายพาสกร มั่นเหล็ก
+12|28054|เด็กชายภาคิน เปรมปราโมทย์
+13|28055|เด็กชายภีมวัชญ์ พิมกุล
+14|28056|เด็กชายภูษิต เงินทอง
+15|28057|เด็กชายยศกร ทาราศรี
+16|28058|เด็กชายวันเฉลิม ก้อนกลีบ
+17|28059|เด็กชายวายุภัค มาแจ้ง
+18|28060|เด็กชายสิริกรณ์ แน่นขัด
+19|28061|เด็กชายอภิวัฒน์ กลิ่นท้วม
+20|28062|เด็กชายอินทัช แสงแดง
+21|28914|เด็กชายศุภวิทย์ ภาระโข
+22|28063|เด็กหญิงจันทราวดี แจ่มแจ้ง
+23|28064|เด็กหญิงจารุวรรณ ตรีพุฒ
+24|28065|เด็กหญิงชญานิศ โยสียา
+25|28066|เด็กหญิงณัชชาภรณ์ พันอยู่
+26|28068|เด็กหญิงณิชากร เที่ยงเทวา
+27|28069|เด็กหญิงดลยวรรณ เกตุสุวรรณ
+28|28070|เด็กหญิงธนพร พูลฉ่ำ
+29|28071|เด็กหญิงปัฐณิกานต์ ทรัพย์เมือง
+30|28072|เด็กหญิงพลอยนภัส ศิริบูลย์ภักดี
+31|28073|เด็กหญิงแพรวรุ่ง ทิมแหง
+32|28075|เด็กหญิงภัทรชนก มณีจันทร์
+33|28076|เด็กหญิงมินทร์ธิดา เกิดคุ้ม
+34|28077|เด็กหญิงรัตนกมล เกตุศิลา
+35|28078|เด็กหญิงรินรดา แจ้งสวะ
+36|28079|เด็กหญิงวนิดา เทพกุญชร
+37|28080|เด็กหญิงวรรณิดา ผุดศรี
+38|28081|เด็กหญิงศศิวิมล รุ่งเร่
+39|28082|เด็กหญิงอินทิรา ยี่อินทร์
+40|28921|เด็กหญิงฐิตารีย์ ระเริงรัมย์` },
+  { id: `m2_5`, label: `ม.2/5`, classroom: `ห้อง 222`, code: `พ22103`, subject: `สุขศึกษา 3`, plan: `ภาษาอังกฤษ`, raw: `1|28083|เด็กชายกฎษกร วงศ์เขียดทอง
+2|28084|เด็กชายกฤษฎิ์ดนัย รบช้าง
+3|28085|เด็กชายกิตติกวินท์ อนันต์จิรโชติ
+4|28086|เด็กชายกิตติภณ แสงห้าว
+5|28087|เด็กชายไกรวิชญ์ กันทอน
+6|28089|เด็กชายคมชิต พิพัฒธากร
+7|28090|เด็กชายจิรสินทร์ วังคีรี
+8|28091|เด็กชายฉัตรชนก นิ่มลอย
+9|28093|เด็กชายณัฐภัทร ภู่สวัสดิ์
+10|28094|เด็กชายธนกฤต หมอนทอง
+11|28095|เด็กชายธนพัชร์ ยาผิว
+12|28096|เด็กชายธันยวิชญ์ เพ็ชร์แหน
+13|28097|เด็กชายนภัคสรณ์ ฤทธิมะหันต์
+14|28098|เด็กชายปรัชญา แก่นเกตุ
+15|28099|เด็กชายปรีชานนท์ มั่นคง
+16|28100|เด็กชายภีระพัฒน์ อ้นทรัพย์
+17|28101|เด็กชายภูมิรพี สวนปาน
+18|28102|เด็กชายวชิรวิทย์ สุขดิษฐ์
+19|28103|เด็กชายวัชรัศนิ์ ทองศรีพงษ์
+20|28104|เด็กชายวีรยุทธ วิศว์วิสุทธิ์
+21|28105|เด็กชายสิทธิพล ผลาศักดิ์
+22|28092|เด็กหญิงชนิสรา คุ้มคุด
+23|28106|เด็กหญิงกัญญภา ดีก่อผล
+24|28107|เด็กหญิงเกวลิน อาจวิชิต
+25|28108|เด็กหญิงขวัญหทัย ผาคำ
+26|28109|เด็กหญิงเขมิกา เหล็กสิงห์
+27|28110|เด็กหญิงชนัณธร ไทยนิยม
+28|28111|เด็กหญิงชนิกานต์ อินรุ่ง
+29|28112|เด็กหญิงชาลิสา ดีคำ
+30|28114|เด็กหญิงณัฐณิชา จันทร์ดำ
+31|28115|เด็กหญิงเบญญา ใจเที่ยงแท้
+32|28116|เด็กหญิงเบญญาภา สาหนู
+33|28117|เด็กหญิงเพียงขวัญ แย้มมา
+34|28118|เด็กหญิงวรพรรณ พินทอง
+35|28119|เด็กหญิงวรัญญา เปียทอง
+36|28120|เด็กหญิงวิมพ์วิภา วงศ์แสนศรี
+37|28121|เด็กหญิงสุพิชชา ขำน้อย
+38|28122|เด็กหญิงสุมิตรา สุขชู
+39|28348|เด็กหญิงณิชกมล เครือวรรณ` },
+  { id: `m2_6`, label: `ม.2/6`, classroom: `ห้อง 526`, code: `พ22103`, subject: `สุขศึกษา 3`, plan: `ภาษาจีน`, raw: `1|28123|เด็กชายกฤษติคุณ บุญมีโพธิ์
+2|28124|เด็กชายจิรพัฒน์ เจริญผ่อง
+3|28125|เด็กชายธรรมวิทย์ กวนไวยบุตร
+4|28126|เด็กชายธีรพงศ์ คำสวน
+5|28127|เด็กชายเนติพงศ์ อุดมพงษ์
+6|28128|เด็กชายภคพงษ์ พรมมั่น
+7|28129|เด็กชายภูชนะ ขอผล
+8|28130|เด็กชายสนฉัตร วรรณสาร
+9|28131|เด็กชายสิทธิพงษ์ ขำกัน
+10|28132|เด็กชายสุดที่รัก บุญธรรม
+11|28133|เด็กชายอชิร เจริญสุข
+12|28134|เด็กหญิงกันต์กมล น้อยทรัพย์
+13|28135|เด็กหญิงจิรัชยา รัตนเสถียร
+14|28136|เด็กหญิงญาณิศา รุจิเรข
+15|28138|เด็กหญิงธัญนธิดา ก้อนกลีบ
+16|28139|เด็กหญิงธีร์จุฑา ทองคำ
+17|28140|เด็กหญิงนัทธกานต์ เหล็กรัตน์
+18|28141|เด็กหญิงนาราภัทร เหล็กสิงห์
+19|28142|เด็กหญิงนิรัชพร บุญประสาท
+20|28143|เด็กหญิงบุณณดา ยี่อิน
+21|28144|เด็กหญิงปพิชญา สั่งสอน
+22|28145|เด็กหญิงปาริสา สายพิน
+23|28146|เด็กหญิงปาลิตา แสนป้อง
+24|28147|เด็กหญิงปิยาพัชร ชื่นชมเชย
+25|28148|เด็กหญิงพรชนก เพ็ชรเกิด
+26|28149|เด็กหญิงพรธิดา ภวันตุ
+27|28150|เด็กหญิงพิรดา จุ้ยแก้ว
+28|28151|เด็กหญิงศุภิสรา แผ้วเกษม
+29|28152|เด็กหญิงสิริทรา ปัญญาสัย
+30|28153|เด็กหญิงสุดารัตน์ รอดบาง
+31|28154|เด็กหญิงสุพัชญ์ชญา มิ่งภูษา
+32|28155|เด็กหญิงสุพิชชา แก้วสระแสน
+33|28156|เด็กหญิงสุพิชญา แสนทวีสุข
+34|28157|เด็กหญิงสุวพิชญ์ นุ้ยขวัญ
+35|28158|เด็กหญิงเหมือนฝัน มั่นเหม
+36|28159|เด็กหญิงอทิตา ตรีโพธิ์
+37|28160|เด็กหญิงอนัญา โสภามาตร
+38|28161|เด็กหญิงอรศา แกว่นกสิกรรม
+39|28162|เด็กหญิงอัมพาพันธ์ จันทร์เพ็ง` },
+  { id: `m2_7`, label: `ม.2/7`, classroom: `ห้อง 524`, code: `พ22103`, subject: `สุขศึกษา 3`, plan: `ภาษาไทย`, raw: `1|28163|เด็กชายชณาธิป เอี่ยมสิทธิ์
+2|28164|เด็กชายชนัดพล กุหลาบ
+3|28165|เด็กชายชนาธิป เหลี่ยมมา
+4|28166|เด็กชายณัฐพงษ์ สนอ่อง
+5|28167|เด็กชายธณภัทร อินทรโกสุม
+6|28168|เด็กชายธนภัทร เอี่ยมสวัสดิ์
+7|28169|เด็กชายธัญชนิต อินทร์แผน
+8|28170|เด็กชายนัฐวุธ จันทคุณ
+9|28171|เด็กชายบรรณสรณ์ มั่นอ้น
+10|28172|เด็กชายพิชญะพันธุ์ สุยะลังกา
+11|28174|เด็กชายภาสกร แย้มสวน
+12|28175|เด็กชายเรวัตร ปานทิม
+13|28176|เด็กชายศุภณัฐ ยอดอยู่ดี
+14|28177|เด็กชายอดิศักดิ์ เทพศิริ
+15|28173|เด็กหญิงพิชญา ทับทิมศรี
+16|28178|เด็กหญิงกัญญาพัชร บุญอุ่น
+17|28179|เด็กหญิงกัลยกร มากล้น
+18|28180|เด็กหญิงชนัญชิดา เหล็กแจ้ง
+19|28181|เด็กหญิงชุติมา วังเย็น
+20|28182|เด็กหญิงชุติมา แผ้วเกษม
+21|28183|เด็กหญิงณัฐริณีย์ ทีฆาวงศ์
+22|28184|เด็กหญิงณัฐวดี ทองพงษ์พันธ์
+23|28185|เด็กหญิงณิชาพัชร์ ปานศักดิ์
+24|28186|เด็กหญิงนคนันทินี ดวงแก้ว
+25|28187|เด็กหญิงนภสร อำนาจเจริญ
+26|28188|เด็กหญิงนิชาดา วงศ์ยิ้มใย
+27|28189|เด็กหญิงประภัสสร ทองพงษ์พันธ์
+28|28190|เด็กหญิงปรียานุช อ่องทอง
+29|28191|เด็กหญิงพรชนก แสงกล้า
+30|28192|เด็กหญิงพรรษวรรณ มีลาภ
+31|28193|เด็กหญิงพิมพ์ชนก โพธิ์บุญรอด
+32|28194|เด็กหญิงไพลิน แบ่งปัน
+33|28195|เด็กหญิงมนัสนันท์ ประสาท
+34|28196|เด็กหญิงวริษา มาดี
+35|28197|เด็กหญิงวิชญาพร พันธ์สาย
+36|28199|เด็กหญิงอติกานต์ กุ่มเรือง
+37|28200|เด็กหญิงอนันตญา คงแก้ว
+38|28201|เด็กหญิงอมราภรณ์ รอดจันทร์
+39|28202|เด็กหญิงอรจิรา ขุนอินทร์` },
+  { id: `m2_8`, label: `ม.2/8`, classroom: `ห้อง 523`, code: `พ22103`, subject: `สุขศึกษา 3`, plan: `สังคมศึกษา`, raw: `1|28203|เด็กชายกาลัญญู วัฒนพงษ์
+2|28204|เด็กชายจีรพัฒน์ ปานยิ้ม
+3|28205|เด็กชายณัฐภัทร แสนแก้วเฮือง
+4|28206|เด็กชายทินภัทร อยู่หนู
+5|28207|เด็กชายธนโชติ เอี่ยมต่อ
+6|28208|เด็กชายธนดล ตรงต่อกิจ
+7|28209|เด็กชายธนวรรธน์ ไพรทอง
+8|28210|เด็กชายธนะวิทย์ อาจปาน
+9|28211|เด็กชายนคร ครองใจบุญ
+10|28213|เด็กชายปราชญา เทียนทอง
+11|28214|เด็กชายภัทรกิจ ทองกระสัน
+12|28215|เด็กชายยศวิชญ์ โฉมนาจ
+13|28216|เด็กชายรัฐธรรมนูญ บัวแก้ว
+14|28217|เด็กชายวีรภัทร สายบัวต่อ
+15|28218|เด็กชายวีรวัฒน์ แก้วสกุลณี
+16|28219|เด็กชายสิปปวิชณ์ สอนลำภู
+17|28220|เด็กชายสุทธิพร ขำน้อย
+18|28221|เด็กหญิงกนกพร หัสชู
+19|28222|เด็กหญิงกฤตพร ไกรบุญมี
+20|28223|เด็กหญิงกัญญาพัชร จุ้ยทรัพย์
+21|28224|เด็กหญิงกานต์พิชชา พูลกลั่น
+22|28225|เด็กหญิงเกวลิน แหยมเกิด
+23|28227|เด็กหญิงจันจิรา เพ็งสุวรรณ์
+24|28228|เด็กหญิงจิรัชญา นกเดช
+25|28230|เด็กหญิงปริญญา คมขำ
+26|28231|เด็กหญิงปัณณิกา พงษ์เอม
+27|28232|เด็กหญิงพิชามญชุ์ ยอดบุตรดี
+28|28233|เด็กหญิงพีรกานต์ อยู่หนู
+29|28235|เด็กหญิงรัตนาวดี ทองพืช
+30|28236|เด็กหญิงศิริกัลยา มาอยู่
+31|28237|เด็กหญิงศิโรรัตน์ อ่อนจันทร์
+32|28238|เด็กหญิงสรัลพร หมายหมั้น
+33|28239|เด็กหญิงสิรวีร์ สุขบูรณ์
+34|28240|เด็กหญิงสุชัญญา พุฒเสือ
+35|28241|เด็กหญิงสุวิชา ธูปยิ้ม
+36|28242|เด็กหญิงอภิสรา แย้มรื่น
+37|28907|เด็กหญิงพิไลวรรณ เปรมพันธ์
+38|28908|เด็กหญิงมาริสา พันผูก` },
+  { id: `m2_9`, label: `ม.2/9`, classroom: `ห้อง 422`, code: `พ22103`, subject: `สุขศึกษา 3`, plan: `อุตสาหกรรม - พาณิชยกรรม`, raw: `1|28243|เด็กชายกรวินท์ บุญเสือ (พ)
+2|28244|เด็กชายกฤติเดช อินทรสิทธิ์ (อส)
+3|28245|เด็กชายกฤษติน ม่วงแกม (พ)
+4|28247|เด็กชายกิตติศักดิ์ บุญประสาท (อส)
+5|28248|เด็กชายจิรภัทร ทากะถา (พ)
+6|28249|เด็กชายฉันทวิทย์ แสนสุภา (อส)
+7|28250|เด็กชายณัฐภูมิ น้อยนคร (พ)
+8|28251|เด็กชายณัฐสิทธิ์ ทองคำ (อส)
+9|28252|เด็กชายทิพากร ยังอุ่น (อส)
+10|28253|เด็กชายธนภัทร ดานา (อส)
+11|28255|เด็กชายธนากร เภารอด (อส)
+12|28256|เด็กชายธาราทร รัตนะเสถียร (พ)
+13|28257|เด็กชายนภัทรชล โตรัตน์ (อส)
+14|28258|เด็กชายบรรณสรณ์ ธีรเดชานันท์ (อส)
+15|28259|เด็กชายพณิชพล บุญศรี (อส)
+16|28261|เด็กชายมนุเชษฐ์ บุญเกิด (อส)
+17|28262|เด็กชายศุภกิจ จันทร์น้อย (อส)
+18|28263|เด็กชายสงกรานต์ ขวัญมา (พ)
+19|28264|เด็กชายสิรวิชญ์ มะลังศรี (พ)
+20|28266|เด็กชายอรรถสิทธิ์ สัพวะ (พ)
+21|28267|เด็กชายอัศเดช ดีคำน้อย (พ)
+22|28268|เด็กชายอุศกร พลายละมูล (อส)
+23|27490|เด็กหญิงชนิภรณ์ เกิดบ้านใหม่ (พ)
+24|28269|เด็กหญิงเจติยา เกิดพลู (พ)
+25|28270|เด็กหญิงชนาพร ทองพืช (พ)
+26|28271|เด็กหญิงนิพาดา หินแก้ว (พ)
+27|28272|เด็กหญิงปรียานัน เชื้อสิงห์ (พ)
+28|28273|เด็กหญิงพรวันเพ็ญ นาคะเกตุ (พ)
+29|28274|เด็กหญิงพัสตตราภรณ์ มาบุญเหลือ (พ)
+30|28275|เด็กหญิงภัทรเนตร เมืองเปรม (พ)
+31|28276|เด็กหญิงรัตนากร อารีรักษ์ (พ)
+32|28277|เด็กหญิงวรัญญา พุ่มชาวสวน (พ)
+33|28278|เด็กหญิงวรัญญา เทียนทอง (พ)
+34|28279|เด็กหญิงศรีสุรีย์ ศรีจันทร์ (พ)
+35|28280|เด็กหญิงศุภนุช ดีห้อย (พ)
+36|28281|เด็กหญิงสโรชา ศรีวิลัย (พ)` },
+  { id: `m2_10`, label: `ม.2/10`, classroom: `ห้อง 423`, code: `พ22103`, subject: `สุขศึกษา 3`, plan: `เกษตรกรรม - คหกรรม`, raw: `1|28282|เด็กชายกิตติชาติ ทองแตม (กษ)
+2|28283|เด็กชายเกรียงไกร ไทยานุสรณ์ (กษ)
+3|28285|เด็กชายชยางกูล ปิยะรัตน์เวชกุล (กษ)
+4|28286|เด็กชายณัฐชานนท์ เสมเต่า (กษ)
+5|28287|เด็กชายณัฐเดช พลอยสีสังข์ (กษ)
+6|28288|เด็กชายธนภูมิ ก้อนสะเทื้อน (กษ)
+7|28289|เด็กชายธัญชนิต เรืองเที่ยง (กษ)
+8|28290|เด็กชายนิพพิชฌน์ จันทิมา (กษ)
+9|28291|เด็กชายปฏิพัทธ์ อินนิ่ม (กษ)
+10|28292|เด็กชายพงศ์ภัค เจริญผล (กษ)
+11|28293|เด็กชายภควุฒิ ทองกระสันต์ (กษ)
+12|28294|เด็กชายภูมิพัฒน์ อิ่มเพ็ง (ค)
+13|28295|เด็กชายภูวดินทร์ สุทธิรักษ์ (กษ)
+14|28296|เด็กชายยศพัฒน์ พูลม่วง (กษ)
+15|28297|เด็กชายวชานนท์ ดวงแก้ว (กษ)
+16|28298|เด็กชายวิชชากร เพชรแหน (กษ)
+17|28299|เด็กชายศิวกร ตราชื่นต้อง (กษ)
+18|28300|เด็กชายศุภรัตน์ แก้วกิ่ง (กษ)
+19|28301|เด็กชายสวัชกร มีอัฐมั่น (กษ)
+20|28302|เด็กชายสุทธิวัชร เหล็กทั่ง (กษ)
+21|28303|เด็กชายอานนท์ ซับซ้อน (กษ)
+22|28304|เด็กชายอิทธิพงศ์ ชุมศรี (กษ)
+23|28305|เด็กหญิงจิตรวรรณ จันทร์พร (กษ)
+24|28306|เด็กหญิงชโลทร ทุนประดิษฐ์ (ค)
+25|28307|เด็กหญิงณัฐกมล ดีน้อย (ค)
+26|28308|เด็กหญิงดาวิภา เอ็มเหม็น (ค)
+27|28309|เด็กหญิงนริศรา อ่ำหรุบ (ค)
+28|28310|เด็กหญิงนันทกาญจน์ มะลิวงษ์ (ค)
+29|28311|เด็กหญิงพนัชกร สุขสวัสดิ์ (ค)
+30|28312|เด็กหญิงพรชิตา จันลี (กษ)
+31|28313|เด็กหญิงพรนภัส เลี่ยมสวรรค์ (ค)
+32|28314|เด็กหญิงพัทรนันท์ คำพืช (ค)
+33|28316|เด็กหญิงมิ่งกมล ดีเพ็ง (กษ)
+34|28317|เด็กหญิงวนิดา สาหนู (ค)
+35|28318|เด็กหญิงวิมลณัฐ พลิกสี (กษ)
+36|28319|เด็กหญิงสิริกาญจน์ ทองกระสันต์ (กษ)
+37|28320|เด็กหญิงสุธิมา ทองพาด (กษ)
+38|28321|เด็กหญิงอธิชา คุ้มปากพิง (ค)` },
+  { id: `m2_11`, label: `ม.2/11`, classroom: `ห้อง 313`, code: `พ22103`, subject: `สุขศึกษา 3`, plan: `ศิลปะ - ดนตรี`, raw: `1|28088|เด็กชายคณพัชญ์ กมล (ดท)
+2|28322|เด็กชายกฤษฎา เพ็ชรจิ๋ว (ดท)
+3|28323|เด็กชายจิรภัทร บุญสิน (ดส)
+4|28324|เด็กชายจุฑาพัฒน์ จันทราทิพยรักษ์ (ดส)
+5|28325|เด็กชายชัยศิริ ชัยเกิด (ดส)
+6|28326|เด็กชายชาญณรงค์ พานิช (ดส)
+7|28327|เด็กชายณัฐวัตร สาสีทา (ดส)
+8|28329|เด็กชายนัธทวัฒน์ คำอยู่ (ดส)
+9|28330|เด็กชายปฏิภาน บุญนาค (ดท)
+10|28331|เด็กชายเพชรธนาธร น่วมนุ้ย (ศ)
+11|28332|เด็กชายภคพงศ์ คำสวน (ดส)
+12|28333|เด็กชายภคพร จันทร์สิริสุข (ศ)
+13|28334|เด็กชายภักคพงศ์ ภู่ดัด (ดส)
+14|28335|เด็กชายภัทรพล เลิศไสว (ดส)
+15|28336|เด็กชายภาคิน หิรัญวัฒนาเจริญ (ศ)
+16|28337|เด็กชายวราวิชญ์ เหล็กโต (ดส)
+17|28338|เด็กชายสุทธิภัทร เชื้อคนหมั้น (ดส)
+18|28339|เด็กชายสุรชัย ใจมูล (ศ)
+19|28340|เด็กหญิงกมลชนก พันจันทร์ (ศ)
+20|28341|เด็กหญิงกรรณิการ์ แก้วคง (นฏ)
+21|28342|เด็กหญิงกัญญารัตน์ ครุธน้อย (ศ)
+22|28343|เด็กหญิงกานต์สิริ บริบาลบุญ (นฏ)
+23|28344|เด็กหญิงเกษศินี เงินทอง (นฏ)
+24|28345|เด็กหญิงชนิกานต์ ทาเทพ (ศ)
+25|28346|เด็กหญิงชินาภา พิพัฒกุลชร (นฏ)
+26|28347|เด็กหญิงณัฏฐกานต์ สระทองจันทร์ (ดส)
+27|28349|เด็กหญิงณิชา คุ้มปากพิง (ศ)
+28|28350|เด็กหญิงทักษอร รอดมั่น (ศ)
+29|28351|เด็กหญิงธนัญชนก สิงเหม (ศ)
+30|28352|เด็กหญิงธันย์ชนก บุญสวน (นฏ)
+31|28353|เด็กหญิงพีชญา มากล้น (ดส)
+32|28354|เด็กหญิงไพลิน นาคแตง (นฏ)
+33|28355|เด็กหญิงภัชชานนท์ เมืองงาม (ศ)
+34|28356|เด็กหญิงภัธรยา ดีคำน้อย (ดส)
+35|28357|เด็กหญิงมณฑกานต์ จันทร์ปาน (ศ)
+36|28358|เด็กหญิงสลิลทิพย์ วงค์ตาขี่ (ศ)
+37|28359|เด็กหญิงสิริวิมล เหล็กแจ้ง (นฏ)
+38|28360|เด็กหญิงสุพิชฎา สุขโชติ (ศ)
+39|28361|เด็กหญิงหิรัญญา จันทร์ก้อน (ดส)` },
+  { id: `m2_12`, label: `ม.2/12`, classroom: `ห้อง 314`, code: `พ22103`, subject: `สุขศึกษา 3`, plan: `กีฬา (ฟุตบอล - วู้ดบอล)`, raw: `1|28362|เด็กชายกฤษณพล นนแก้ว (ฟ)
+2|28363|เด็กชายกิตติศักดิ์ สินที (ฟ)
+3|28364|เด็กชายจอมทัพ เชื้อสวน (ฟ)
+4|28366|เด็กชายจีรศักดิ์ เอี่ยมต่อ (ฟ)
+5|28368|เด็กชายทินภัทร มาเมือง (ฟ)
+6|28369|เด็กชายทินภัทร บุญชู (ฟ)
+7|28371|เด็กชายธันชัย นนทรารักษ์ (ฟ)
+8|28372|เด็กชายธนพล มากมี (ฟ)
+9|28373|เด็กชายธราเทพ เอี่ยมต่อ (ฟ)
+10|28374|เด็กชายธีรยุทธ ดาหนองโดก (ฟ)
+11|28375|เด็กชายธีรวัฒน์ เพชรน่วม (ฟ)
+12|28377|เด็กชายปวริศ มาประสิทธิ์ (ฟ)
+13|28378|เด็กชายพงศกร มาลัยหวล (ฟ)
+14|28379|เด็กชายพัสกร ตะคุณนะ (ฟ)
+15|28380|เด็กชายภีรภัทร จันศิริศุข (ฟ)
+16|28381|เด็กชายเมธัส แจ้งขำ (ฟ)
+17|28382|เด็กชายรัฐภาคย์ มากบ้านบึง (ฟ)
+18|28383|เด็กชายวรชิต วัฒนธรรม (ฟ)
+19|28384|เด็กชายวรากร ทองวิเศษ (ฟ)
+20|28385|เด็กชายวันชัย หนูคำ (ฟ)
+21|28386|เด็กชายวีรากร พรหมเลิศ (ฟ)
+22|28387|เด็กชายศิริชัย เป็งนำ (ฟ)
+23|28388|เด็กชายศิริโชค เป็งนำ (ฟ)
+24|28389|เด็กชายศุภวุฒิ บุรัศมี (ฟ)
+25|28390|เด็กชายสิทธินันท์ สุขประเสริฐ (ฟ)
+26|28391|เด็กชายอติศักติ์ โชติรัตน์ (ฟ)
+27|28392|เด็กชายอนุกูล กำแพงเพ็ชร์ (ฟ)
+28|28393|เด็กชายอัครเดช คำพืช (ฟ)
+29|28397|เด็กชายพัฒนศักดิ์ โพธิ์มาตร์ (ฟ)
+30|28916|เด็กชายกิตติภัทร สังข์บัวแก้ว (ฟ)
+31|28367|เด็กหญิงญาณิดา สร้อยระย้า (ฟ)
+32|28394|เด็กหญิงกมลฉัตร สุขชู (ฟ)
+33|28395|เด็กหญิงชญานันท์ มีรอด (ฟ)
+34|28396|เด็กหญิงชนาธิป เอี่ยมบุรี (ฟ)
+35|28398|เด็กหญิงฟ้าใหม่ ครองใจบุญ (ฟ)
+36|28399|เด็กหญิงภาสินี บุญมา (ฟ)
+37|28400|เด็กหญิงมติมนต์ โสมนัสแสง (ฟ)
+38|28401|เด็กหญิงอนันตญา ศรีมันลาภ (ฟ)
+39|28918|เด็กหญิงกัลยรัตน์ ศรีเนตร (ว)` },
+  { id: `m3_6`, label: `ม.3/6`, classroom: `ห้อง 336`, code: `พ23103`, subject: `สุขศึกษา 5`, plan: `ภาษาจีน`, raw: `1|27625|เด็กชายกันตินันท์ รัตนเสถียร
+2|27626|เด็กชายกิตติภูมิ ทองมี
+3|27628|เด็กชายธนกฤต ภูริสัตย์
+4|27629|เด็กชายธีรัตม์ ดอกกระโทก
+5|27630|เด็กชายปรณัฎฐ์ ยิ้มสวน
+6|27631|เด็กชายพีรณัฐ ทองรวง
+7|27632|เด็กชายรัฐนันท์ สีรี
+8|27633|เด็กชายวุฒิภัทร มานัส
+9|27634|เด็กชายสรวิชญ์ แรดทอง
+10|27635|เด็กชายสุรทิน แสงมณี
+11|27636|เด็กหญิงกนกกร นาคทั่ง
+12|27637|เด็กหญิงกนกวรรณ เชื้ออ่ำ
+13|27638|เด็กหญิงกันทรา ฉอ้อนโฉม
+14|27640|เด็กหญิงกานต์ธิดา สุขเกษม
+15|27641|เด็กหญิงกานติมา นุ่มมีชัย
+16|27642|เด็กหญิงณัชชา เสาวรส
+17|27643|เด็กหญิงณัฐชรี ดวงประทีป
+18|27644|เด็กหญิงณัฐธิดา เถื่อนม่วง
+19|27645|เด็กหญิงณัฐมน ถิ่นพยัค
+20|27646|เด็กหญิงณัฐรดา นุ้ยขวัญ
+21|27647|เด็กหญิงณัฐวลัญช์ พิณทอง
+22|27649|เด็กหญิงบัณฑิตา รัตนะเสถียร
+23|27650|เด็กหญิงปรายฉัตร ไผ่โคกสูง
+24|27651|เด็กหญิงปุณณดา อ้นสาย
+25|27652|เด็กหญิงพรนภา เหล็กอ่อน
+26|27653|เด็กหญิงพิยดา อ้นกลม
+27|27654|เด็กหญิงภัทรธิญา มาสี
+28|27655|เด็กหญิงรัตนาพร พรหมทอง
+29|27656|เด็กหญิงวชิราภรณ์ หงษ์สิงห์
+30|27657|เด็กหญิงวรดี คำอยู่กัน
+31|27658|เด็กหญิงวรปภาพร แก้วสอาด
+32|27659|เด็กหญิงวรัญญา ฤทธิเดช
+33|27660|เด็กหญิงสุพรรษา บุญคง
+34|27661|เด็กหญิงสุภชา เสือจงภู
+35|27662|เด็กหญิงสุภัคจิรา เต่าทอง
+36|27663|เด็กหญิงหทัยชนก เพ็ชรัตน์
+37|27664|เด็กหญิงอุษา รอดภัย
+38|28434|เด็กหญิงธนัชชา บุญศรี` },
+  { id: `m3_8`, label: `ม.3/8`, classroom: `ห้อง 334`, code: `พ23103`, subject: `สุขศึกษา 5`, plan: `สังคมศึกษา`, raw: `1|27705|เด็กชายกรกฎ คำพืช
+2|27706|เด็กชายกฤษดา อุปรีพร้อม
+3|27707|เด็กชายกิตตินันท์ กิจสวน
+4|27708|เด็กชายจิรกิตติ์ ใจมี
+5|27709|เด็กชายจิรกิตติ์ วงษ์คำน้อย
+6|27711|เด็กชายธนโชติ มาพ่วง
+7|27712|เด็กชายธนภัทร มูลนิผล
+8|27714|เด็กชายธนายุทธ อนุเคราะห์
+9|27715|เด็กชายธรรปกร มากบ้านบึง
+10|27716|เด็กชายธราเทพ พ้องพงษ์ศรี
+11|27717|เด็กชายธวัชชัย กงสะเด็น
+12|27718|เด็กชายธีรศักดิ์ เกียรติยศ
+13|27719|เด็กชายนนท์ณภัทร ขันแข็ง
+14|27720|เด็กชายนันทกร มีมาสุข
+15|27723|เด็กชายพชรพล มนตรี
+16|27724|เด็กชายศิวกร ทองแดง
+17|27725|เด็กชายสราวุทธ มากผาสุข
+18|27726|เด็กชายหัสดิน บุญเต็ม
+19|27920|เด็กชายธนากร อยู่ยา
+20|27727|เด็กหญิงกชพร คำสวน
+21|27728|เด็กหญิงกนกวรรณ บุญเสือ
+22|27729|เด็กหญิงกัญญารัตน์ เพ็งเปลี่ยน
+23|27730|เด็กหญิงกันยกร ทากลางธีรศรี
+24|27731|เด็กหญิงกัลยวรรธน์ ทิพย์พรม
+25|27732|เด็กหญิงณัฎฐา คงแก้ว
+26|27733|เด็กหญิงณัฏฐณิชา จันทร์ใจดี
+27|27734|เด็กหญิงณัฐวรรณ บุญจันทร์
+28|27735|เด็กหญิงทัศวรรณ แสนชนะ
+29|27736|เด็กหญิงธัญลักษณ์ มีมาสุข
+30|27737|เด็กหญิงเนตรชนก ขวัญวงค์
+31|27738|เด็กหญิงพรรณวรท สร้อยมี
+32|27739|เด็กหญิงพิมชนก รัตนเสถียร
+33|27740|เด็กหญิงเมษิณี แก้วสกุณี
+34|27741|เด็กหญิงวสุนันท์ ธิติปัญญาพร
+35|27742|เด็กหญิงสโรชา ปิยะวงค์
+36|27811|เด็กหญิงชนิดาภา มงคลพิสิฐชัย` },
+  { id: `m3_10`, label: `ม.3/10`, classroom: `ห้อง 332`, code: `พ23103`, subject: `สุขศึกษา 5`, plan: `เกษตรกรรม - คหกรรม`, raw: `1|27786|เด็กชายกฤษดา เพ็งแจ้ง (กษ)
+2|27787|เด็กชายก้องภพ การสมเนตร (กษ)
+3|27788|เด็กชายจักรกฤษณ์ แตงช้าง (ค)
+4|27789|เด็กชายจารุวิทย์ ยิ้มยรรยง (กษ)
+5|27790|เด็กชายชวัลณพัฒน์ มีลาภ (กษ)
+6|27791|เด็กชายชานน อุปถัมภ์ (กษ)
+7|27792|เด็กชายณัฐพงษ์ สีคงเพชร์ (ค)
+8|27793|เด็กชายถิวัตถ์ ดีเพ็ง (กษ)
+9|27794|เด็กชายธนกฤต จันลี (กษ)
+10|27795|เด็กชายธนกฤต เพ็ชรคง (กษ)
+11|27796|เด็กชายธนาธิป กอตระกูล (ค)
+12|27797|เด็กชายธานินทร์ เกียรติยศ (ค)
+13|27798|เด็กชายปกรณ์ โท้หลำ (ค)
+14|27799|เด็กชายพชร แจ่มขำ (ค)
+15|27800|เด็กชายพัทรดนย์ ทองพืช (กษ)
+16|27801|เด็กชายพีรวิชญ์ เอี่ยมทอง (กษ)
+17|27802|เด็กชายภานุพงศ์ ดีลุนไชย (กษ)
+18|27803|เด็กชายภูตะวัน โม้ทอง (กษ)
+19|27804|เด็กชายภูษิต ระย้า (กษ)
+20|27806|เด็กชายศักดิรัช อ่ำคูณ (กษ)
+21|27807|เด็กชายศิรภัทร เนื้อนุ่ย (กษ)
+22|27808|เด็กชายศุภณัฐ พิลาแดง (กษ)
+23|27809|เด็กชายสมาบัติ เหมแก้ว (กษ)
+24|27810|เด็กชายอดิศร มากล้น (กษ)
+25|27812|เด็กชายอานัฐ รัตนเสถียร (ค)
+26|27813|เด็กหญิงจุฑารัตน์ สุขสุวรรณ (ค)
+27|27815|เด็กหญิงชิดาพร รังสิยานนท์ (ค)
+28|27816|เด็กหญิงณปภา พรมศรีแก้ว (กษ)
+29|27817|เด็กหญิงณัฐกมล เจริญจิตต์ (ค)
+30|27818|เด็กหญิงณัฐนันทน์ มาสูตร (ค)
+31|27819|เด็กหญิงปวีณ์สุดา ทิมทอง (ค)
+32|27820|เด็กหญิงวรางค์ชิตา มีรอด (ค)
+33|27821|เด็กหญิงเหมือนฝัน จันทร์ประดิษฐ์ (ค)
+34|27822|เด็กหญิงอจิรภาส์ จูสิน (ค)` },
+  { id: `m3_12`, label: `ม.3/12`, classroom: `ห้อง 316`, code: `พ23103`, subject: `สุขศึกษา 5`, plan: `กีฬา (ฟุตบอล - วู้ดบอล)`, raw: `1|27864|เด็กชายกรวิชญ์ บัวนวล (ฟ)
+2|27865|เด็กชายกฤษณะ แสนสุข (ฟ)
+3|27866|เด็กชายก้องภวิษย์ ชั่งสุข (ฟ)
+4|27867|เด็กชายจิรวัฒน์ แจ้งสวะ (ฟ)
+5|27868|เด็กชายจิรายุ เสนชัย (ฟ)
+6|27869|เด็กชายชยานันท์ เทศศรี (ฟ)
+7|27870|เด็กชายชยุตพงศ์ ทองกลม (ฟ)
+8|27871|เด็กชายชัชชล แก้วคง (ฟ)
+9|27872|เด็กชายชัชพล พรหมจุ้ย (ฟ)
+10|27873|เด็กชายณัฐนนท์ เปตุมัค (ฟ)
+11|27874|เด็กชายณัฐนนท์ ศรีพิชัย (ว)
+12|27875|เด็กชายเดชปภัช เอี่ยมต่อ (ฟ)
+13|27876|เด็กชายธรรมนูญ อินสอน (ฟ)
+14|27877|เด็กชายธัญเทพ นุ่มเพ็ชร์ (ฟ)
+15|27878|เด็กชายธีรภัทร์ โตจริง (ฟ)
+16|27879|เด็กชายธีรภัทร สุขใส (ว)
+17|27881|เด็กชายปฏิพัทธ์ กล่อมเมฆ (ว)
+18|27882|เด็กชายพงษ์สวัสดิ์ จันทร์เพ็ง (ฟ)
+19|27884|เด็กชายพัสกร เสือจงภู (ฟ)
+20|27885|เด็กชายราชันย์ คชสีห์ (ฟ)
+21|27887|เด็กชายวศิน ศรีทะหา (ฟ)
+22|27888|เด็กชายศุภกร จันทร์ขำ (ฟ)
+23|27889|เด็กชายศุภากร สุขเรือง (ฟ)
+24|27890|เด็กชายสันติกร ศรีชมชื่น (ฟ)
+25|27892|เด็กชายสุกฤษฎิ์ ชูรัด (ฟ)
+26|27893|เด็กชายสุคนธ์ มูลนิล (ฟ)
+27|27895|เด็กชายโอภาส แก้วเนตร (ฟ)
+28|27913|เด็กชายสืบตระกูล ถาวรพัฒนาสกุล (ว)
+29|27896|เด็กหญิงกันยากร น้อยนคร (ว)
+30|27897|เด็กหญิงกาญจวรรณ ปุผาทา (ว)
+31|27898|เด็กหญิงขนิษฐา พุ่มเชย (ว)
+32|27900|เด็กหญิงนภัสสร เยขะจร (ว)
+33|27901|เด็กหญิงเมษา เนตรจำนงค์ (ว)` }
+];
+
+const ATT_STATUSES = [`/`, `ก`, `ส`, `ป`, `ล`, `ข`, ``];
+const TRAIT_NAMES = [
+  `1.รักชาติฯ`, `2.ซื่อสัตย์`, `3.มีวินัย`, `4.ใฝ่เรียนรู้`,
+  `5.อยู่อย่างพอเพียง`, `6.มุ่งมั่นทำงาน`, `7.รักความเป็นไทย`, `8.มีจิตสาธารณะ`
+];
+
 const STORAGE_KEY = `phichai_pe_grading_system_v1`;
-// *** ตรวจสอบให้แน่ใจว่า URL ลงท้ายด้วย /exec ครบถ้วน ***
-const DEFAULT_GAS_URL = `https://script.google.com/macros/s/AKfycbxULnC4nIYqO7g7CHJ1_bBam9u8GdgtDPq12Li2Lv48TB/exec`;
+const DEFAULT_GAS_URL = `https://script.google.com/macros/s/AKfycbxULnC4nIYqO7g7CHJ1_bBam9u8GdgtDPq12Li2Lv48TBu2diF8SJxaqQTqlKKTwAwD5g/exec`;
 
 let appState = null;
 let currentTab = `overview`;
@@ -90,7 +1687,6 @@ function getRoom(roomId) {
   return term.rooms[roomId || currentRoomId] || null;
 }
 
-// === 3. STATE PERSISTENCE (localStorage + notebookAppApi) ===
 async function saveAppState() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
@@ -116,7 +1712,6 @@ function scheduleAutoSync(roomId) {
   }
 }
 
-// === 4. CALCULATIONS (ATTENDANCE, SCORES, GRADES, SGS EVAL) ===
 function computeAttStats(room, stuId) {
   const stuAtt = (room.att && room.att[stuId]) || {};
   const counts = { '/': 0, 'ก': 0, 'ส': 0, 'ป': 0, 'ล': 0, 'ข': 0 };
@@ -208,7 +1803,6 @@ function getGradeTier(gradeStr) {
   return `zero`;
 }
 
-// === 5. RENDERING ===
 function renderHeader() {
   const term = getTerm();
   if (!term) return;
@@ -617,7 +2211,6 @@ function renderActiveTab() {
   else if (currentTab === `settings`) renderSettingsTab();
 }
 
-// === 6. INTERACTIVE HANDLERS (HOISTED FUNCTIONS) ===
 function switchTab(tabName) {
   currentTab = tabName;
   document.querySelectorAll(`.nav-tab`).forEach(function(b) {
@@ -770,7 +2363,6 @@ function applyAutoEvalRoom() {
   showNotice(`คำนวณคุณลักษณะฯ 8 ประการ และอ่าน คิดวิเคราะห์ฯ อัตโนมัติตามเกณฑ์เกรดทั้งห้อง ` + room.label + ` แล้ว`, `ok`);
 }
 
-// === 7. ROSTER MODAL ===
 function openRosterModal() {
   const room = getRoom();
   if (!room) return;
@@ -820,7 +2412,6 @@ function saveRosterEdits() {
   showNotice(`อัปเดตรายชื่อห้อง ` + room.label + ` จำนวน ` + parsed.length + ` คนเรียบร้อยแล้ว`, `ok`);
 }
 
-// === 8. SETTINGS & MULTI-TERM ===
 function switchTerm(termKey) {
   if (!appState.terms[termKey]) return;
   appState.activeTerm = termKey;
@@ -909,7 +2500,6 @@ function resetCurrentTermData(btn) {
   showNotice(`รีเซ็ตข้อมูลภาคเรียนที่ ` + appState.activeTerm + ` กลับเป็นค่าเริ่มต้นแล้ว`, `ok`);
 }
 
-// === 9. GOOGLE SHEETS SYNC (APPS SCRIPT WEB APP) ===
 function saveGasSettings() {
   if (!appState) appState = createInitialState();
   const url = getVal(`cfgGasUrl`).trim();
@@ -1079,7 +2669,6 @@ function updateSyncBadge(state, text) {
   }
 }
 
-// === 10. EXPORT & BACKUP / RESTORE ===
 function exportRoomCSV(mode) {
   const room = getRoom();
   if (!room) return;
@@ -1179,7 +2768,6 @@ function downloadFile(content, contentType, filename) {
   URL.revokeObjectURL(url);
 }
 
-// === 11. PWA / ADD TO HOME SCREEN ===
 function injectPwaManifest() {
   const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" fill="#0f62fe"/><text x="96" y="114" font-size="64" font-family="sans-serif" font-weight="700" fill="#ffffff" text-anchor="middle">พช</text></svg>`;
   const iconUri = `data:image/svg+xml;charset=utf-8,` + encodeURIComponent(svgIcon);
@@ -1223,7 +2811,6 @@ async function triggerNativePwaInstall() {
   deferredPwaPrompt = null;
 }
 
-// === 12. UTILITIES ===
 function escapeHtml(s) {
   return String(s).replace(/&/g, `&amp;`).replace(/</g, `&lt;`).replace(/>/g, `&gt;`).replace(/"/g, `&quot;`);
 }
@@ -1259,12 +2846,10 @@ function hideNotice() {
   if (box) box.style.display = `none`;
 }
 
-// === 13. BOOTSTRAP ===
 async function initApp() {
   injectPwaManifest();
   let restored = null;
 
-  // 1) โหลดจาก localStorage ของเบราว์เซอร์ก่อน
   try {
     const rawLocal = localStorage.getItem(STORAGE_KEY);
     if (rawLocal) restored = JSON.parse(rawLocal);
@@ -1272,7 +2857,6 @@ async function initApp() {
     restored = null;
   }
 
-  // 2) หากไม่พบ ให้ลองโหลดจาก notebookAppApi
   if (!restored) {
     try {
       if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
@@ -1297,7 +2881,6 @@ async function initApp() {
   populateRoomSelects();
   renderOverview();
 
-  // 3) ดึงข้อมูลล่าสุดจาก Google Sheets อัตโนมัติเมื่อเปิดหน้าเว็บ
   if (appState.gasUrl) {
     pullFromGoogleSheets(true);
   }
@@ -1313,3 +2896,5 @@ if (document.readyState === `loading`) {
   initApp();
 }
 </script>
+</body>
+</html>
