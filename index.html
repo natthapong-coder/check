@@ -1219,6 +1219,14 @@ tbody tr:hover td.name-col { background: var(--surface-container-low); }
 
 <api-shim></api-shim>
 <script>
+const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbztB5tlJlBf4yDHKDGegoeiLbUUDrv2lTK9MUJN0whu8GoSRzy45j8nSQHrfsnc_95nZA/exec';
+if (!window.notebookAppApi) {
+  window.notebookAppApi = {
+    getAppState: async () => JSON.parse(localStorage.getItem('pichaiState') || 'null'),
+    setAppState: async v => localStorage.setItem('pichaiState', JSON.stringify(v))
+  };
+}
+
 // === 1. BASE ROSTER DATA (Exact M.2-69.pdf, M.3-69.pdf, Timetable PDF) ===
 const BASE_ROOMS = [
   { id:'m2_1', room:'ม.2/1', level:'M2', bldg:'234', day:'พฤหัสบดี', period:'คาบที่ 5', time:'12.10-13.05', plan:'ESC',
@@ -1376,6 +1384,7 @@ function createDefaultTermData(termName, copyFromTerm) {
 }
 
 function hydrateActiveTerm() {
+  if (!appState.gasUrl) appState.gasUrl = DEFAULT_GAS_URL;
   const term = appState.terms[appState.activeTermId];
   if (!term) return;
   const weeksCount = Math.max(1, Math.min(22, Number(term.config.weeksCount) || 17));
